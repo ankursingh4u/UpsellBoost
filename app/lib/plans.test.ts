@@ -10,16 +10,16 @@ describe("plans", () => {
       expect(PLANS[i].limit, PLANS[i].name).toBeGreaterThan(PLANS[i - 1].limit);
     }
     expect(PLANS[0]).toMatchObject({ id: "FREE", price: 0, limit: 250 });
-    expect(PLANS[PLANS.length - 1]).toMatchObject({ id: "PRO", price: 59.99, limit: 10_000 });
+    expect(PLANS[PLANS.length - 1]).toMatchObject({ id: "PRO", price: 99, limit: 10_000 });
     expect(TRIAL_DAYS).toBe(7);
   });
 
   test("the prices are the ones we advertise", () => {
     expect(PLANS.map((p) => [p.name, p.price, p.annualPrice])).toEqual([
       ["Free", 0, 0],
-      ["Starter", 14.99, 149.99],
-      ["Scale", 29.99, 299.99],
-      ["Pro", 59.99, 599.99],
+      ["Starter", 19, 190],
+      ["Scale", 59, 590],
+      ["Pro", 99, 990],
     ]);
   });
 

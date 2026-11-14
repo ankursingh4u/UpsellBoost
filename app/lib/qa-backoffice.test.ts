@@ -288,7 +288,7 @@ describe("Phase 8 — analytics", () => {
 describe("Phase 9 — billing", () => {
   test("9.1 four plans; yearly prices and the toggle's 'save 16%'", () => {
     expect(PLANS.map((p) => p.handle)).toEqual(["free", "starter", "scale", "pro"]);
-    expect(PLANS.slice(1).map((p) => p.annualPrice)).toEqual([149.99, 299.99, 599.99]);
+    expect(PLANS.slice(1).map((p) => p.annualPrice)).toEqual([190, 590, 990]);
     expect(annualSaving()).toBe(16);
   });
 

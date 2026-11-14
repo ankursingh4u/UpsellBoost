@@ -62,9 +62,9 @@ works out and shows as "save 16%"):
 | Handle | Monthly | Yearly (`<handle>-annual`) | Added revenue / month |
 |---|---|---|---|
 | `free` | $0 | — | $250 |
-| `starter` | $14.99 | $149.99 | $1,000 |
-| `scale` | $29.99 | $299.99 | $5,000 |
-| `pro` | $59.99 | $599.99 | $10,000 |
+| `starter` | $19 | $190 | $1,000 |
+| `scale` | $59 | $590 | $5,000 |
+| `pro` | $99 | $990 | $10,000 |
 
 Set a 7-day trial on every paid plan (`TRIAL_DAYS` in `plans.ts` only *says* 7).
 The `Plan` enum in the database also carries four retired FLEX tiers, because
