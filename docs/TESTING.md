@@ -174,7 +174,7 @@ The watcher is the piece that runs on every page, so it gets its own phase.
 
 - 9.1 Plans page: four plans; monthly / yearly toggle shows $190 / $590 /
   $990 and "save 16%".
-- 9.2 Choose a paid plan on a **test store** → Shopify's hosted page, 7-day trial
+- 9.2 Choose a paid plan on a **test store** → Shopify's hosted page, no trial
   stated, and the app reads the plan back afterwards.
 - 9.3 Cancel → the app returns to Free.
 - 9.4 Over-limit banner names the plan that would cover the month, and deals keep

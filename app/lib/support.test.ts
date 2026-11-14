@@ -119,7 +119,7 @@ describe("limits and configuration", () => {
 
 describe("the knowledge base", () => {
   test("says the things merchants actually ask about", () => {
-    for (const topic of ["app embed", "Draft or Paused", "?cartlift=off", "added revenue", "7-day free trial"]) {
+    for (const topic of ["app embed", "Draft or Paused", "?cartlift=off", "added revenue", "no free trial"]) {
       expect(SUPPORT_KB, topic).toContain(topic);
     }
   });

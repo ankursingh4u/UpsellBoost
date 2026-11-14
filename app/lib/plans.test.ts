@@ -11,7 +11,7 @@ describe("plans", () => {
     }
     expect(PLANS[0]).toMatchObject({ id: "FREE", price: 0, limit: 250 });
     expect(PLANS[PLANS.length - 1]).toMatchObject({ id: "PRO", price: 99, limit: 10_000 });
-    expect(TRIAL_DAYS).toBe(7);
+    expect(TRIAL_DAYS).toBe(0);
   });
 
   test("the prices are the ones we advertise", () => {

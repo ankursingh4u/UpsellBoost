@@ -26,8 +26,11 @@ export interface PlanDefinition {
   features: string[];
 }
 
-/** Free days before the first charge, set on every paid plan in the Partner dashboard. */
-export const TRIAL_DAYS = 7;
+/**
+ * Free days before the first charge, set on every paid plan in the Partner
+ * dashboard. 0 means no trial, and the plans page hides the trial badge.
+ */
+export const TRIAL_DAYS = 0;
 
 /**
  * What a year up front saves, worked out from the prices themselves rather

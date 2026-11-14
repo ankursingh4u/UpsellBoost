@@ -66,7 +66,8 @@ works out and shows as "save 16%"):
 | `scale` | $59 | $590 | $5,000 |
 | `pro` | $99 | $990 | $10,000 |
 
-Set a 7-day trial on every paid plan (`TRIAL_DAYS` in `plans.ts` only *says* 7).
+Paid plans have no trial: set 0 trial days on every paid plan (`TRIAL_DAYS` in
+`plans.ts` only *says* 0).
 The `Plan` enum in the database also carries four retired FLEX tiers, because
 Postgres cannot drop an enum value; `RETIRED_PLANS` maps them onto Pro.
 Development stores are free: `Shop.devStore` comes from `shop.plan.partnerDevelopment`

@@ -81,7 +81,9 @@ export default function Plans() {
               { value: "year", label: t("Yearly (save {{percent}}%)", { percent: annualSaving() }) },
             ]}
           />
-          <s-badge tone="info">{t("{{days}}-day free trial on every paid plan", { days: TRIAL_DAYS })}</s-badge>
+          {TRIAL_DAYS > 0 ? (
+            <s-badge tone="info">{t("{{days}}-day free trial on every paid plan", { days: TRIAL_DAYS })}</s-badge>
+          ) : null}
         </s-stack>
       </s-section>
 
