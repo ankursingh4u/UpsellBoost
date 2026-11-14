@@ -63,7 +63,7 @@ works out and shows as "save 16%"):
 |---|---|---|---|
 | `free` | $0 | — | $250 |
 | `starter` | $19 | $190 | $1,000 |
-| `scale` | $59 | $590 | $5,000 |
+| `scale` | $60 | $600 | $5,000 |
 | `pro` | $99 | $990 | $10,000 |
 
 Paid plans have no trial: set 0 trial days on every paid plan (`TRIAL_DAYS` in

@@ -18,7 +18,7 @@ describe("plans", () => {
     expect(PLANS.map((p) => [p.name, p.price, p.annualPrice])).toEqual([
       ["Free", 0, 0],
       ["Starter", 19, 190],
-      ["Scale", 59, 590],
+      ["Scale", 60, 600],
       ["Pro", 99, 990],
     ]);
   });
