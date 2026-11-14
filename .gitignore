@@ -20,6 +20,8 @@ yarn.lock
 pnpm-lock.yaml
 
 /extensions/*/dist
+# Shopify Function types from `shopify app function typegen` (also keeps them out of lint)
+/extensions/*/generated
 
 # Ignore shopify files created during app dev
 .shopify/*
