@@ -64,8 +64,8 @@ and a deal can be limited to chosen markets. The admin itself follows the langua
 of the staff member's Shopify admin.
 
 # Plans
-Free ($250 added revenue/month), Starter $19 ($1,000), Scale $60 ($5,000),
-Pro $99 ($10,000). Yearly is ten months' money: $190 / $600 / $990.
+Free ($250 added revenue/month), Starter $15 ($1,000), Scale $30 ($5,000),
+Pro $61 ($10,000). Yearly is ten months' money: $150 / $300 / $610.
 There is no free trial: paid plans are billed from the day they are chosen. Development stores are free with no limit.
 Going over a limit never switches deals off — CartLift says which plan would cover the month.
 Billing is handled by Shopify and appears on the Shopify bill.

@@ -172,8 +172,8 @@ The watcher is the piece that runs on every page, so it gets its own phase.
 
 ## Phase 9 — Billing
 
-- 9.1 Plans page: four plans; monthly / yearly toggle shows $190 / $600 /
-  $990 and "save 16%".
+- 9.1 Plans page: four plans; monthly / yearly toggle shows $150 / $300 /
+  $610 and "save 16%".
 - 9.2 Choose a paid plan on a **test store** → Shopify's hosted page, no trial
   stated, and the app reads the plan back afterwards.
 - 9.3 Cancel → the app returns to Free.

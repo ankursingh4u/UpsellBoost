@@ -126,7 +126,7 @@ describe("the knowledge base", () => {
 
   test("states the prices the app actually charges", () => {
     // A wrong price here becomes a wrong answer to every merchant who asks.
-    for (const price of ["$19 ", "$60 ", "$99 ", "$190", "$600", "$990"]) {
+    for (const price of ["$15 ", "$30 ", "$61 ", "$150", "$300", "$610"]) {
       expect(SUPPORT_KB, price).toContain(price);
     }
     // Old prices and removed tiers must not linger in what support tells people.
