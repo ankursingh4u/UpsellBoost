@@ -47,3 +47,9 @@ api_version = "2026-07"
 
 [pos]
 embedded = false
+
+[network_access]
+# No navigation redirects skip Shopify's exit prompt.
+allowed_navigation_hosts = []
+# The storefront widget beacons analytics events to its own app server only.
+allowed_sources = ["https://upsellboost.techvist.site"]
