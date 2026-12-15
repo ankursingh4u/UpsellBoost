@@ -2,7 +2,7 @@
 
 client_id = "b9ed4c9d662e1e7761ec2547b3935e32"
 name = "UpsellBoost"
-application_url = "https://upsellboost.77.216.199.204.sslip.io"
+application_url = "https://upsellboost.techvist.site"
 embedded = true
 
 [build]
@@ -24,9 +24,9 @@ scopes = "write_discounts,read_products,read_themes,write_pixels,read_customer_e
 
 [auth]
 redirect_urls = [
-  "https://upsellboost.77.216.199.204.sslip.io/auth/callback",
-  "https://upsellboost.77.216.199.204.sslip.io/auth/shopify/callback",
-  "https://upsellboost.77.216.199.204.sslip.io/api/auth/callback",
+  "https://upsellboost.techvist.site/auth/callback",
+  "https://upsellboost.techvist.site/auth/shopify/callback",
+  "https://upsellboost.techvist.site/api/auth/callback",
 ]
 
 [webhooks]
