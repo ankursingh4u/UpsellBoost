@@ -1,6 +1,6 @@
 import { DEFAULT_STRINGS, type SfDeal, type SfI18n, type SfStrings } from "./types";
 
-/** Applying the page's language to the widget (see snippets/cartlift-data.liquid). */
+/** Applying the page's language to the widget (see snippets/upsellboost-data.liquid). */
 
 export const stringsFor = (i18n?: SfI18n | null): SfStrings => ({ ...DEFAULT_STRINGS, ...(i18n?.strings ?? {}) });
 

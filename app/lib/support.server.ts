@@ -7,7 +7,7 @@ import { planById } from "./plans";
 
 /**
  * In-app support: a merchant asks a question and gets an answer grounded in
- * what CartLift actually does (support-kb.ts) plus the state of their own shop.
+ * what UpsellBoost actually does (support-kb.ts) plus the state of their own shop.
  *
  * Two rules:
  *  1. The assistant answers from the knowledge base or says it doesn't know and
@@ -66,12 +66,12 @@ export async function shopContext(shop: Shop, embedOn: boolean | null = null): P
 }
 
 const SYSTEM = [
-  "You are CartLift's support assistant, answering the merchant who installed the app.",
-  "Everything you know about CartLift is below, between <cartlift> tags. It is the only source you may use.",
+  "You are UpsellBoost's support assistant, answering the merchant who installed the app.",
+  "Everything you know about UpsellBoost is below, between <upsellboost> tags. It is the only source you may use.",
   "",
-  "<cartlift>",
+  "<upsellboost>",
   SUPPORT_KB,
-  "</cartlift>",
+  "</upsellboost>",
   "",
   "How to answer:",
   "- Be short and concrete. Two or three sentences is usually right; use a numbered list for steps.",
@@ -145,7 +145,7 @@ export async function answerQuestion(
  * reach a person, so it doesn't pretend to.
  */
 export const CANT_ANSWER =
-  "Thanks — this is saved to your conversation. CartLift's assistant couldn't answer this one.";
+  "Thanks — this is saved to your conversation. UpsellBoost's assistant couldn't answer this one.";
 
 export interface ThreadWithMessages extends SupportThread {
   messages: { id: string; author: string; body: string; createdAt: Date }[];

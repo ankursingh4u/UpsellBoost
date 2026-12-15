@@ -1,17 +1,17 @@
 /**
- * The one place CartLift talks to a language model.
+ * The one place UpsellBoost talks to a language model.
  *
- * Which provider is used is configuration, not code: `CARTLIFT_AI_PROVIDER` is
+ * Which provider is used is configuration, not code: `UPSELLBOOST_AI_PROVIDER` is
  * either "openai-compatible" (OpenAI itself, and the many APIs that copy its
  * chat-completions shape — Gemini, Groq, Mistral, DeepSeek, OpenRouter, a local
  * Ollama…) or "anthropic". Everything above this module — auto-translate, the
  * deal assistant — only asks for JSON back and never learns which one answered.
  *
- *   CARTLIFT_AI_PROVIDER   openai-compatible | anthropic   (default: whichever key is set)
- *   CARTLIFT_AI_BASE_URL   e.g. https://api.openai.com/v1  (openai-compatible only)
- *   CARTLIFT_AI_KEY        the API key
- *   CARTLIFT_AI_MODEL      default model for short jobs (translation)
- *   CARTLIFT_AI_MODEL_BIG  model for the assistant, which reasons over a whole deal
+ *   UPSELLBOOST_AI_PROVIDER   openai-compatible | anthropic   (default: whichever key is set)
+ *   UPSELLBOOST_AI_BASE_URL   e.g. https://api.openai.com/v1  (openai-compatible only)
+ *   UPSELLBOOST_AI_KEY        the API key
+ *   UPSELLBOOST_AI_MODEL      default model for short jobs (translation)
+ *   UPSELLBOOST_AI_MODEL_BIG  model for the assistant, which reasons over a whole deal
  *
  * ANTHROPIC_API_KEY / OPENAI_API_KEY are honoured as well, so an existing
  * deployment keeps working without new variables.
@@ -40,22 +40,22 @@ const DEFAULT_MODELS: Record<AiProvider, { small: string; big: string }> = {
 
 /** What this server is configured to talk to, or null when no key is set. */
 export function aiSettings(): AiSettings | null {
-  const key = env("CARTLIFT_AI_KEY") || env("OPENAI_API_KEY") || env("ANTHROPIC_API_KEY");
+  const key = env("UPSELLBOOST_AI_KEY") || env("OPENAI_API_KEY") || env("ANTHROPIC_API_KEY");
   if (!key) return null;
 
-  const configured = env("CARTLIFT_AI_PROVIDER").toLowerCase();
+  const configured = env("UPSELLBOOST_AI_PROVIDER").toLowerCase();
   const provider: AiProvider =
-    configured === "anthropic" || (!configured && !env("CARTLIFT_AI_KEY") && !env("OPENAI_API_KEY") && env("ANTHROPIC_API_KEY"))
+    configured === "anthropic" || (!configured && !env("UPSELLBOOST_AI_KEY") && !env("OPENAI_API_KEY") && env("ANTHROPIC_API_KEY"))
       ? "anthropic"
       : "openai-compatible";
 
   const defaults = DEFAULT_MODELS[provider];
   return {
     provider,
-    baseUrl: (env("CARTLIFT_AI_BASE_URL") || (provider === "anthropic" ? "https://api.anthropic.com/v1" : "https://api.openai.com/v1")).replace(/\/$/, ""),
+    baseUrl: (env("UPSELLBOOST_AI_BASE_URL") || (provider === "anthropic" ? "https://api.anthropic.com/v1" : "https://api.openai.com/v1")).replace(/\/$/, ""),
     key,
-    model: env("CARTLIFT_AI_MODEL") || env("CARTLIFT_TRANSLATE_MODEL") || defaults.small,
-    bigModel: env("CARTLIFT_AI_MODEL_BIG") || defaults.big,
+    model: env("UPSELLBOOST_AI_MODEL") || env("UPSELLBOOST_TRANSLATE_MODEL") || defaults.small,
+    bigModel: env("UPSELLBOOST_AI_MODEL_BIG") || defaults.big,
   };
 }
 
@@ -85,7 +85,7 @@ export interface AskOptions {
 export async function askJson<T = Record<string, unknown>>(options: AskOptions): Promise<T> {
   const settings = aiSettings();
   if (!settings) {
-    throw new AiError("AI features need an API key on the server (CARTLIFT_AI_KEY).");
+    throw new AiError("AI features need an API key on the server (UPSELLBOOST_AI_KEY).");
   }
   const text = await ask(settings, options);
   return parseJson<T>(text);

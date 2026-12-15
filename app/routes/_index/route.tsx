@@ -21,7 +21,7 @@ export default function App() {
   return (
     <div className={styles.index}>
       <div className={styles.content}>
-        <h1 className={styles.heading}>CartLift: bundles &amp; quantity breaks</h1>
+        <h1 className={styles.heading}>UpsellBoost: bundles &amp; quantity breaks</h1>
         <p className={styles.text}>
           Raise average order value with “buy more, save more” offers right on the product page.
         </p>

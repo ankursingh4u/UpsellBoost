@@ -25,23 +25,23 @@ import {
  * Publishes a shop's live deals to Shopify.
  *
  * Three documents come out of the same deal rows:
- *  - the Function config, on the automatic discount's `$app:cartlift/config`
+ *  - the Function config, on the automatic discount's `$app:upsellboost/config`
  *    metafield — what checkout prices from;
- *  - the storefront config, on the AppInstallation's `cartlift/deals`
+ *  - the storefront config, on the AppInstallation's `upsellboost/deals`
  *    app-data metafield — what the theme widget renders from via
- *    `app.metafields.cartlift.deals`;
- *  - the gift config, on the AppInstallation's `cartlift/gifts` app-data
+ *    `app.metafields.upsellboost.deals`;
+ *  - the gift config, on the AppInstallation's `upsellboost/gifts` app-data
  *    metafield — the small slice of the Function config the cart watcher
- *    (cartlift-cart.js) needs on every page to keep free gifts in the cart;
- *  - one `cartlift/i18n_<locale>` metafield per translated language, so a page
+ *    (upsellboost-cart.js) needs on every page to keep free gifts in the cart;
+ *  - one `upsellboost/i18n_<locale>` metafield per translated language, so a page
  *    only loads its own language.
  *
  * All three are rebuilt from scratch every time, so there is no partial-update state
  * to get out of sync. The hash skips the API calls when nothing changed.
  */
 
-const FUNCTION_HANDLE = "cartlift-discount";
-const NAMESPACE = "cartlift";
+const FUNCTION_HANDLE = "upsellboost-discount";
+const NAMESPACE = "upsellboost";
 
 const refs = (value: unknown): ResourceRef[] =>
   Array.isArray(value) ? (value as ResourceRef[]).filter((r) => r && r.id) : [];
@@ -78,7 +78,7 @@ export async function marketCountries(admin: AdminGraphql): Promise<Map<string, 
     }>(
       admin,
       `#graphql
-        query cartliftMarkets {
+        query upsellboostMarkets {
           markets(first: 50) {
             nodes {
               id
@@ -268,7 +268,7 @@ export function buildTranslations(deals: Deal[], shopStrings: unknown) {
 export const STRING_KEYS = Object.keys(DEFAULT_STRINGS);
 
 const CREATE_DISCOUNT = `#graphql
-  mutation cartliftCreateDiscount($discount: DiscountAutomaticAppInput!) {
+  mutation upsellboostCreateDiscount($discount: DiscountAutomaticAppInput!) {
     discountAutomaticAppCreate(automaticAppDiscount: $discount) {
       automaticAppDiscount { discountId }
       userErrors { field message }
@@ -276,19 +276,19 @@ const CREATE_DISCOUNT = `#graphql
   }`;
 
 const DISCOUNT_EXISTS = `#graphql
-  query cartliftDiscountExists($id: ID!) {
+  query upsellboostDiscountExists($id: ID!) {
     discountNode(id: $id) { id }
   }`;
 
 const SET_METAFIELDS = `#graphql
-  mutation cartliftSetMetafields($metafields: [MetafieldsSetInput!]!) {
+  mutation upsellboostSetMetafields($metafields: [MetafieldsSetInput!]!) {
     metafieldsSet(metafields: $metafields) {
       userErrors { field message }
     }
   }`;
 
 const APP_INSTALLATION = `#graphql
-  query cartliftInstallation { currentAppInstallation { id } }`;
+  query upsellboostInstallation { currentAppInstallation { id } }`;
 
 async function ensureDiscount(admin: AdminGraphql, shop: Shop, functionConfig: string) {
   if (shop.discountId) {
@@ -305,7 +305,7 @@ async function ensureDiscount(admin: AdminGraphql, shop: Shop, functionConfig: s
     };
   }>(admin, CREATE_DISCOUNT, {
     discount: {
-      title: "CartLift deals",
+      title: "UpsellBoost deals",
       functionHandle: FUNCTION_HANDLE,
       discountClasses: ["PRODUCT"],
       startsAt: new Date().toISOString(),

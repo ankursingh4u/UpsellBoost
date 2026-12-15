@@ -19,7 +19,7 @@ import { useT } from "../lib/admin-i18n";
 import { TextArea } from "../components/fields";
 
 /**
- * Support: the merchant asks, CartLift answers from what it actually knows,
+ * Support: the merchant asks, UpsellBoost answers from what it actually knows,
  * and anything it can't answer is marked for a person.
  */
 
@@ -132,8 +132,8 @@ export default function Support() {
           <s-stack gap="base">
             <s-paragraph>
               {d.ai
-                ? t("Ask us anything about CartLift — setting up a deal, why one isn't showing, plans and billing.")
-                : t("Ask us anything about CartLift. A person reads every message and replies by email.")}
+                ? t("Ask us anything about UpsellBoost — setting up a deal, why one isn't showing, plans and billing.")
+                : t("Ask us anything about UpsellBoost. A person reads every message and replies by email.")}
             </s-paragraph>
           </s-stack>
         </s-section>
@@ -193,7 +193,7 @@ export default function Support() {
 function Bubble({ author, body, at }: { author: string; body: string; at: string }) {
   const t = useT();
   const mine = author === "MERCHANT";
-  const who = mine ? t("You") : author === "HUMAN" ? t("CartLift support") : t("CartLift assistant");
+  const who = mine ? t("You") : author === "HUMAN" ? t("UpsellBoost support") : t("UpsellBoost assistant");
   return (
     <s-box
       padding="base"

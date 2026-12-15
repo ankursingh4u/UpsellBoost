@@ -23,7 +23,7 @@ module.exports = {
     "!**/.server",
     "!**/.client",
     // Built by scripts/build-widget.mjs from packages/widget/src (which is linted).
-    "extensions/cartlift-widget/assets/*.js",
+    "extensions/upsellboost-widget/assets/*.js",
   ],
 
   // Base config

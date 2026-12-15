@@ -1,7 +1,7 @@
 import { gql, type AdminGraphql } from "./shop.server";
 
 /**
- * Whether the CartLift app embed is switched on in the live theme.
+ * Whether the UpsellBoost app embed is switched on in the live theme.
  * Reads config/settings_data.json of the MAIN theme (needs read_themes).
  * Returns null when it can't tell, so the UI shows a neutral state.
  */
@@ -17,7 +17,7 @@ export async function embedStatus(admin: AdminGraphql): Promise<{ enabled: boole
     }>(
       admin,
       `#graphql
-        query cartliftMainTheme {
+        query upsellboostMainTheme {
           themes(first: 1, roles: [MAIN]) {
             nodes {
               name
@@ -36,7 +36,7 @@ export async function embedStatus(admin: AdminGraphql): Promise<{ enabled: boole
     const json = JSON.parse(content.replace(/^\s*\/\*[\s\S]*?\*\//, ""));
     const blocks = (json?.current?.blocks ?? {}) as Record<string, { type?: string; disabled?: boolean }>;
     const enabled = Object.values(blocks).some(
-      (b) => typeof b.type === "string" && b.type.includes("/blocks/cartlift-embed/") && !b.disabled,
+      (b) => typeof b.type === "string" && b.type.includes("/blocks/upsellboost-embed/") && !b.disabled,
     );
     return { enabled, themeName: theme.name };
   } catch (error) {
@@ -51,7 +51,7 @@ export async function themeSettings(admin: AdminGraphql): Promise<unknown | null
     const data = await gql<{ themes: { nodes: { files: { nodes: { body: { content?: string } }[] } }[] } }>(
       admin,
       `#graphql
-        query cartliftThemeSettings {
+        query upsellboostThemeSettings {
           themes(first: 1, roles: [MAIN]) {
             nodes { files(filenames: ["config/settings_data.json"], first: 1) { nodes { body { ... on OnlineStoreThemeFileBodyText { content } } } } }
           }
@@ -67,9 +67,9 @@ export async function themeSettings(admin: AdminGraphql): Promise<unknown | null
 }
 
 export function embedDeepLink(domain: string, apiKey: string) {
-  return `https://${domain}/admin/themes/current/editor?context=apps&activateAppId=${apiKey}/cartlift-embed`;
+  return `https://${domain}/admin/themes/current/editor?context=apps&activateAppId=${apiKey}/upsellboost-embed`;
 }
 
 export function blockDeepLink(domain: string, apiKey: string) {
-  return `https://${domain}/admin/themes/current/editor?template=product&addAppBlockId=${apiKey}/cartlift-deals&target=mainSection`;
+  return `https://${domain}/admin/themes/current/editor?template=product&addAppBlockId=${apiKey}/upsellboost-deals&target=mainSection`;
 }

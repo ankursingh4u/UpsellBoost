@@ -1,5 +1,5 @@
 /**
- * What support is allowed to know about CartLift.
+ * What support is allowed to know about UpsellBoost.
  *
  * The assistant answers merchants only from this text plus the facts about
  * their own shop that `support.server.ts` collects. Anything outside it is a
@@ -10,8 +10,8 @@
  * asks, so when the app changes, change this in the same commit.
  */
 export const SUPPORT_KB = `
-# What CartLift does
-CartLift shows quantity-break and bundle offers on product pages ("buy 2 save 10%").
+# What UpsellBoost does
+UpsellBoost shows quantity-break and bundle offers on product pages ("buy 2 save 10%").
 The discount is applied by a Shopify Function at checkout, not by changing prices,
 so the cart and checkout always agree with what the shopper saw.
 
@@ -27,8 +27,8 @@ so the cart and checkout always agree with what the shopper saw.
 1. Turn on the app embed (Settings → Theme setup, or Online Store → Themes → Customize → App embeds).
 2. Create a deal and set it Active. A deal that is Draft or Paused never shows.
 3. With the embed on, the widget places itself above the add-to-cart button.
-   For an exact position, add the "CartLift deals" app block to the product template,
-   or put <cartlift-bundle product-id="..."> in the theme where it should appear.
+   For an exact position, add the "UpsellBoost deals" app block to the product template,
+   or put <upsellboost-bundle product-id="..."> in the theme where it should appear.
 
 # Why a deal might not show
 - The app embed is off.
@@ -38,10 +38,10 @@ so the cart and checkout always agree with what the shopper saw.
 - Another deal higher in the list matches the same product — the first match wins,
   and deals are ordered on the Deals page with the arrows.
 - The theme has no recognisable product form; use the app block or the custom element.
-- Add ?cartlift=off to a product URL to load the page without CartLift and compare.
+- Add ?upsellboost=off to a product URL to load the page without UpsellBoost and compare.
 
 # Discounts and checkout
-- CartLift uses one automatic app discount, created the first time a deal is saved.
+- UpsellBoost uses one automatic app discount, created the first time a deal is saved.
 - It combines with order and shipping discounts, but not with another product discount on the same line.
 - Free gifts are added to the cart as normal lines and taken to $0 by the Function at checkout.
 - Buy-it-now is hidden for offers that add more than one line, because it can only take one.
@@ -67,11 +67,11 @@ of the staff member's Shopify admin.
 Free ($250 added revenue/month), Starter $15 ($1,000), Scale $30 ($5,000),
 Pro $61 ($10,000). Yearly is ten months' money: $150 / $300 / $610.
 There is no free trial: paid plans are billed from the day they are chosen. Development stores are free with no limit.
-Going over a limit never switches deals off — CartLift says which plan would cover the month.
+Going over a limit never switches deals off — UpsellBoost says which plan would cover the month.
 Billing is handled by Shopify and appears on the Shopify bill.
 
 # Privacy
-CartLift stores deal settings and aggregated statistics. It does not store customer
+UpsellBoost stores deal settings and aggregated statistics. It does not store customer
 names, emails or addresses. Support conversations are stored so they can be answered.
 `.trim();
 

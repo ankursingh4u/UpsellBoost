@@ -1049,7 +1049,7 @@ export function priceBar(
 }
 
 // ---------------------------------------------------------------------------
-// Storefront shape (consumed by extensions/cartlift-widget/assets/cartlift.js)
+// Storefront shape (consumed by extensions/upsellboost-widget/assets/upsellboost.js)
 // ---------------------------------------------------------------------------
 
 export const numericId = (gid: string) => gid.split("/").pop() ?? gid;

@@ -38,7 +38,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
       const res = await gql<{ nodes: ({ id: string; title: string } | null)[] }>(
         admin,
         `#graphql
-          query cartliftProductTitles($ids: [ID!]!) { nodes(ids: $ids) { ... on Product { id title } } }`,
+          query upsellboostProductTitles($ids: [ID!]!) { nodes(ids: $ids) { ... on Product { id title } } }`,
         { ids: productIds.map((id) => `gid://shopify/Product/${id}`) },
       );
       for (const n of res.nodes) if (n?.id) titles[n.id.split("/").pop()!] = n.title;
@@ -83,7 +83,7 @@ async function exportCsv(query: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `cartlift-analytics.csv`;
+  a.download = `upsellboost-analytics.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }

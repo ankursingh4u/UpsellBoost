@@ -118,14 +118,14 @@ describe("cart planning", () => {
 
   test("adds an earned gift, removes an unearned one", () => {
     expect(planGifts(config, cart(line("a", 11, 3)), {})?.adds).toEqual([
-      { key: "d1|555", id: 555, quantity: 1, properties: { _cartlift_gift: "d1" } },
+      { key: "d1|555", id: 555, quantity: 1, properties: { _upsellboost_gift: "d1" } },
     ]);
-    expect(planGifts(config, cart(line("a", 11, 2), line("g", 555, 1, { _cartlift_gift: "d1" })), {})?.updates).toEqual({ g: 0 });
+    expect(planGifts(config, cart(line("a", 11, 2), line("g", 555, 1, { _upsellboost_gift: "d1" })), {})?.updates).toEqual({ g: 0 });
   });
 
   test("merges a plain line into the tagged line of the same variant", () => {
-    expect(mergePlan(cart(line("t", 11, 1, { _cartlift: "d1" }), line("p", 11, 2)))).toEqual({ p: 0, t: 3 });
-    expect(mergePlan(cart(line("t", 11, 1, { _cartlift: "d1" }), line("p", 12, 2)))).toEqual({});
+    expect(mergePlan(cart(line("t", 11, 1, { _upsellboost: "d1" }), line("p", 11, 2)))).toEqual({ p: 0, t: 3 });
+    expect(mergePlan(cart(line("t", 11, 1, { _upsellboost: "d1" }), line("p", 12, 2)))).toEqual({});
   });
 });
 

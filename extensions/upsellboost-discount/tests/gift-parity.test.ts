@@ -6,7 +6,7 @@ import { cartLinesDiscountsGenerateRun, type FnConfig } from "../src/cart_lines_
 import { DiscountClass } from "../generated/api";
 
 /**
- * The storefront cart watcher (cartlift-widget/assets/cartlift-cart.js) adds
+ * The storefront cart watcher (upsellboost-widget/assets/upsellboost-cart.js) adds
  * and removes free gifts on its own reading of the cart. These tests run the
  * same carts through it and through this Function, and check they agree:
  * every gift the watcher keeps is free at checkout, and every gift it removes
@@ -24,11 +24,11 @@ type PlanFn = (config: unknown, cart: unknown, cols: Record<number, number[]>, s
 type MergeFn = (cart: unknown) => Record<string, number>;
 
 function loadWatcher(): { plan: PlanFn; mergePlan: MergeFn } {
-  const file = fileURLToPath(new URL("../../cartlift-widget/assets/cartlift-cart.js", import.meta.url));
+  const file = fileURLToPath(new URL("../../upsellboost-widget/assets/upsellboost-cart.js", import.meta.url));
   const window: Record<string, unknown> = {};
   const document = { querySelectorAll: () => [] };
   vm.runInNewContext(readFileSync(file, "utf8"), { window, document });
-  return window.CartLiftCart as { plan: PlanFn; mergePlan: MergeFn };
+  return window.UpsellBoostCart as { plan: PlanFn; mergePlan: MergeFn };
 }
 const { plan, mergePlan } = loadWatcher();
 
@@ -131,12 +131,12 @@ const ajaxCart = (lines: Line[]) => ({
     variant_id: l.variant,
     quantity: l.qty,
     properties: {
-      ...(l.deal ? { _cartlift: l.deal } : {}),
-      ...(l.bar ? { _cartlift_bar: l.bar } : {}),
-      ...(l.arm ? { _cartlift_arm: l.arm } : {}),
-      ...(l.gift ? { _cartlift_gift: l.gift } : {}),
-      ...(l.upsell ? { _cartlift_upsell: l.upsell } : {}),
-      ...(l.bundle ? { _cartlift_bundle: l.bundle } : {}),
+      ...(l.deal ? { _upsellboost: l.deal } : {}),
+      ...(l.bar ? { _upsellboost_bar: l.bar } : {}),
+      ...(l.arm ? { _upsellboost_arm: l.arm } : {}),
+      ...(l.gift ? { _upsellboost_gift: l.gift } : {}),
+      ...(l.upsell ? { _upsellboost_upsell: l.upsell } : {}),
+      ...(l.bundle ? { _upsellboost_bundle: l.bundle } : {}),
     },
   })),
 });
@@ -195,7 +195,7 @@ function applyPlan(lines: Line[], p: Plan): Line[] {
     .map((l) => (l.key in p.updates ? { ...l, qty: p.updates[l.key] } : l))
     .filter((l) => l.qty > 0);
   p.adds.forEach((a, i) =>
-    next.push({ key: `added-${i}`, product: 900, variant: a.id, qty: a.quantity, gift: a.properties._cartlift_gift }),
+    next.push({ key: `added-${i}`, product: 900, variant: a.id, qty: a.quantity, gift: a.properties._upsellboost_gift }),
   );
   return next;
 }

@@ -1,4 +1,4 @@
-/* CartLift deal widget. Also loaded by the admin preview, so keep it self-contained. */
+/* UpsellBoost deal widget. Also loaded by the admin preview, so keep it self-contained. */
 .cl-block {
   --cl-accent: #1a1a1a;
   --cl-bar-bg: #fff;
@@ -433,7 +433,7 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-cartlift-bundle {
+upsellboost-bundle {
   display: block;
 }
 
@@ -682,7 +682,7 @@ cartlift-bundle {
   margin: 8px 0;
 }
 
-.cartlift-hidden {
+.upsellboost-hidden {
   display: none !important;
 }
 

@@ -1,4 +1,4 @@
-# Testing CartLift
+# Testing UpsellBoost
 
 The build is done; none of it has served a real shopper. This is the order to
 find that out in, worst-consequence first: a deal that looks perfect but charges
@@ -35,7 +35,7 @@ Not a test; the fixtures everything else needs. Do it once, properly.
   simple product (that is where complementary upsells come from).
 - A **second market** (e.g. Germany) and a **second storefront language**.
 - A **second theme** besides Dawn, to prove placement isn't Dawn-specific.
-- Confirm the shop reads as a **development store**: Plans should say CartLift
+- Confirm the shop reads as a **development store**: Plans should say UpsellBoost
   is free here with no limit.
 
 ---
@@ -99,12 +99,12 @@ The watcher is the piece that runs on every page, so it gets its own phase.
 ## Phase 4 — Placement and themes
 
 - 4.1 **Auto placement** (embed on, no block): widget sits above add-to-cart.
-- 4.2 **App block**: add "CartLift deals" to the product template — it renders
+- 4.2 **App block**: add "UpsellBoost deals" to the product template — it renders
   there and the automatic one doesn't double up.
-- 4.3 **Custom element**: `<cartlift-bundle product-id="…">` in the theme.
+- 4.3 **Custom element**: `<upsellboost-bundle product-id="…">` in the theme.
 - 4.4 **Second theme**: repeat 4.1 and a Phase 2 purchase.
 - 4.5 **Quick view / quick add** (collection page): the widget does *not* hijack it.
-- 4.6 `?cartlift=off` on a product URL: page loads with no widget — the first
+- 4.6 `?upsellboost=off` on a product URL: page loads with no widget — the first
   thing to ask a merchant reporting a conflict.
 - 4.7 If you have a page builder (PageFly, GemPages…): build a product page with
   it and check the widget appears, including after changing a variant. **Untested
@@ -192,7 +192,7 @@ The watcher is the piece that runs on every page, so it gets its own phase.
   until you press Save; discard restores it.
 - 10.4 Support answers a real question using your shop's state ("your embed is
   off", "0 of 2 deals active").
-- 10.5 Ask about something CartLift doesn't do → it says so instead of inventing.
+- 10.5 Ask about something UpsellBoost doesn't do → it says so instead of inventing.
 - 10.6 Daily limits: they exist for a reason — confirm the message is friendly.
 - 10.7 Watch your OpenAI spend during this phase; it is the first time real usage
   meets a real bill.

@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 import { describe, expect, test } from "vitest";
 
-import { cartLinesDiscountsGenerateRun } from "../../extensions/cartlift-discount/src/cart_lines_discounts_generate_run";
+import { cartLinesDiscountsGenerateRun } from "../../extensions/upsellboost-discount/src/cart_lines_discounts_generate_run";
 import { buildFunctionConfig } from "./sync.server";
 import { newBar, normalizeConfig, storefrontDeal, type DealTypeKey } from "./deals";
 
@@ -23,7 +23,7 @@ import { newBar, normalizeConfig, storefrontDeal, type DealTypeKey } from "./dea
  */
 
 const asset = readFileSync(
-  fileURLToPath(new URL("../../extensions/cartlift-widget/assets/cartlift.js", import.meta.url)),
+  fileURLToPath(new URL("../../extensions/upsellboost-widget/assets/upsellboost.js", import.meta.url)),
   "utf8",
 );
 
@@ -71,7 +71,7 @@ function shopper(deal: unknown, pickBar?: string) {
     </section>`;
   const data = document.createElement("script");
   data.type = "application/json";
-  data.setAttribute("data-cartlift-data", "1");
+  data.setAttribute("data-upsellboost-data", "1");
   data.textContent = JSON.stringify({
     config: { v: 1, api: "", css: "", deals: [deal] },
     product: PRODUCT,
@@ -122,12 +122,12 @@ function asFunctionInput(lines: PostedLine[], config: ReturnType<typeof buildFun
         id: `gid://shopify/CartLine/${i + 1}`,
         quantity: line.quantity,
         cost: { amountPerQuantity: { amount: String((PRICES[line.id] ?? 0) / 100) } },
-        deal: line.properties?._cartlift ? { value: line.properties._cartlift } : null,
-        arm: line.properties?._cartlift_arm ? { value: line.properties._cartlift_arm } : null,
-        bar: line.properties?._cartlift_bar ? { value: line.properties._cartlift_bar } : null,
-        gift: line.properties?._cartlift_gift ? { value: line.properties._cartlift_gift } : null,
-        upsell: line.properties?._cartlift_upsell ? { value: line.properties._cartlift_upsell } : null,
-        bundle: line.properties?._cartlift_bundle ? { value: line.properties._cartlift_bundle } : null,
+        deal: line.properties?._upsellboost ? { value: line.properties._upsellboost } : null,
+        arm: line.properties?._upsellboost_arm ? { value: line.properties._upsellboost_arm } : null,
+        bar: line.properties?._upsellboost_bar ? { value: line.properties._upsellboost_bar } : null,
+        gift: line.properties?._upsellboost_gift ? { value: line.properties._upsellboost_gift } : null,
+        upsell: line.properties?._upsellboost_upsell ? { value: line.properties._upsellboost_upsell } : null,
+        bundle: line.properties?._upsellboost_bundle ? { value: line.properties._upsellboost_bundle } : null,
         sellingPlanAllocation: null,
         merchandise: {
           __typename: "ProductVariant",
@@ -175,7 +175,7 @@ function charge(lines: PostedLine[], result: ReturnType<typeof cartLinesDiscount
   lines.forEach((line, i) => {
     const before = (PRICES[line.id] ?? 0) * line.quantity;
     const after = Math.max(0, before - (off.get(`gid://shopify/CartLine/${i + 1}`) ?? 0));
-    if (line.properties?._cartlift_gift) giftPaid += after;
+    if (line.properties?._upsellboost_gift) giftPaid += after;
     else paid += after;
   });
   return { paid, giftPaid };

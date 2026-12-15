@@ -45,12 +45,12 @@ export default function Plans() {
       <s-section heading={t("You're on {{plan}}", { plan: current.name })}>
         <s-stack gap="small-200">
           <s-paragraph>
-            Plans are based on <strong>{t("added revenue")}</strong> — what shoppers paid beyond a single unit on CartLift
+            Plans are based on <strong>{t("added revenue")}</strong> — what shoppers paid beyond a single unit on UpsellBoost
             deals. This month: <strong>{money(d.usage)}</strong> of {money(current.limit)}.
           </s-paragraph>
           {d.devStore ? (
             <s-banner tone="info">
-              {t("This is a development store, so CartLift is free here and plan limits don't apply.")}
+              {t("This is a development store, so UpsellBoost is free here and plan limits don't apply.")}
             </s-banner>
           ) : null}
           {suggested && suggested.id !== current.id ? (

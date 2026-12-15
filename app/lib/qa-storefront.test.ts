@@ -8,14 +8,14 @@ import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 import { describe, expect, test } from "vitest";
 
-import { cartLinesDiscountsGenerateRun } from "../../extensions/cartlift-discount/src/cart_lines_discounts_generate_run";
+import { cartLinesDiscountsGenerateRun } from "../../extensions/upsellboost-discount/src/cart_lines_discounts_generate_run";
 import { buildFunctionConfig, buildGiftConfig, buildStorefrontConfig, buildTranslations, isLive } from "./sync.server";
 import { newBar, normalizeConfig, type DealTypeKey } from "./deals";
 
 type Json = Record<string, unknown>;
 
 const widget = readFileSync(
-  fileURLToPath(new URL("../../extensions/cartlift-widget/assets/cartlift.js", import.meta.url)),
+  fileURLToPath(new URL("../../extensions/upsellboost-widget/assets/upsellboost.js", import.meta.url)),
   "utf8",
 );
 
@@ -57,7 +57,7 @@ interface PageOptions {
   /** Page markup; `{data}` is where the data block(s) go. */
   body?: string;
   blocks?: ("auto" | "block")[];
-  /** How many times the theme loads cartlift.js (embed + app block = 2). */
+  /** How many times the theme loads upsellboost.js (embed + app block = 2). */
   loads?: number;
   beaconThrows?: boolean;
   i18n?: Json | null;
@@ -93,7 +93,7 @@ function page(config: Json, o: PageOptions = {}) {
   for (const placement of o.blocks ?? ["auto"]) {
     const data = document.createElement("script");
     data.type = "application/json";
-    data.setAttribute("data-cartlift-data", "1");
+    data.setAttribute("data-upsellboost-data", "1");
     data.textContent = JSON.stringify({
       config,
       product: o.product ?? TEE,
@@ -168,16 +168,16 @@ describe("Phase 4: placement", () => {
 
   test("4.1 auto placement: above the add-to-cart buttons, inside the form", () => {
     const p = page(config());
-    const slot = p.document.querySelector(".cartlift-slot")!;
+    const slot = p.document.querySelector(".upsellboost-slot")!;
     expect(p.document.querySelectorAll(".cl-block")).toHaveLength(1);
     expect(slot.nextElementSibling?.classList.contains("product-form__buttons")).toBe(true);
   });
 
   test("4.2 embed + app block on one page: one widget, in the block, even with the script loaded twice", () => {
-    const body = DAWN_FORM() + `<div class="cartlift-slot" data-product-id="1"></div>`;
+    const body = DAWN_FORM() + `<div class="upsellboost-slot" data-product-id="1"></div>`;
     const p = page(config(), { body, blocks: ["auto", "block"], loads: 2 });
     expect(p.document.querySelectorAll(".cl-block")).toHaveLength(1);
-    expect(p.document.querySelector('.cartlift-slot[data-product-id="1"] .cl-block')).not.toBeNull();
+    expect(p.document.querySelector('.upsellboost-slot[data-product-id="1"] .cl-block')).not.toBeNull();
     // One submit reaches the theme once.
     p.submit();
     expect(p.themeSubmits).toHaveLength(1);
@@ -192,13 +192,13 @@ describe("Phase 4: placement", () => {
     const p = page(config(), { body });
     expect(p.document.querySelector(".cl-block")).toBeNull();
     expect((p.document.querySelector('[name="quantity"]') as unknown as HTMLInputElement).value).toBe("1");
-    expect(p.document.querySelector('[name="properties[_cartlift]"]')).toBeNull();
+    expect(p.document.querySelector('[name="properties[_upsellboost]"]')).toBeNull();
   });
 
-  test("4.6 ?cartlift=off loads the page without the widget", () => {
-    const p = page(config(), { url: "https://shop.test/products/tee?cartlift=off" });
+  test("4.6 ?upsellboost=off loads the page without the widget", () => {
+    const p = page(config(), { url: "https://shop.test/products/tee?upsellboost=off" });
     expect(p.document.querySelector(".cl-block")).toBeNull();
-    expect(p.document.querySelector('[name="properties[_cartlift]"]')).toBeNull();
+    expect(p.document.querySelector('[name="properties[_upsellboost]"]')).toBeNull();
   });
 });
 
@@ -285,9 +285,9 @@ describe("Phase 6: languages", () => {
     const out = buildTranslations([deal], { de: { each: "/ Stück" } });
     expect([...out.keys()].sort()).toEqual(["de", "pt-BR"]);
     // sync.server.ts publishes `i18n_${locale.replace(/-/g, "_").toLowerCase()}`;
-    // cartlift-data.liquid reads 'i18n_' + request.locale.iso_code | downcase | replace: '-', '_'.
+    // upsellboost-data.liquid reads 'i18n_' + request.locale.iso_code | downcase | replace: '-', '_'.
     const sync = readFileSync(fileURLToPath(new URL("./sync.server.ts", import.meta.url)), "utf8");
-    const liquid = readFileSync(fileURLToPath(new URL("../../extensions/cartlift-widget/snippets/cartlift-data.liquid", import.meta.url)), "utf8");
+    const liquid = readFileSync(fileURLToPath(new URL("../../extensions/upsellboost-widget/snippets/upsellboost-data.liquid", import.meta.url)), "utf8");
     expect(sync).toContain('key: `i18n_${locale.replace(/-/g, "_").toLowerCase()}`');
     expect(liquid).toContain("request.locale.iso_code | downcase | replace: '-', '_'");
   });
@@ -354,7 +354,7 @@ describe("11.2 keyboard and screen readers", () => {
 
 describe("11.6 the app's domain blocked", () => {
   test("beacons failing never stop the theme's add to cart", () => {
-    const p = page(buildStorefrontConfig(SHOP, [row("d1")], "https://cartlift.example"), { beaconThrows: true });
+    const p = page(buildStorefrontConfig(SHOP, [row("d1")], "https://upsellboost.example"), { beaconThrows: true });
     expect(p.document.querySelector(".cl-block")).not.toBeNull();
     expect(p.submit()).toBe(false);
     expect(p.themeSubmits).toHaveLength(1);
@@ -362,7 +362,7 @@ describe("11.6 the app's domain blocked", () => {
 
   test("a malformed config never breaks the product form", () => {
     const window = new Window({ url: "https://shop.test/products/tee" });
-    window.document.body.innerHTML = DAWN_FORM() + '<script type="application/json" data-cartlift-data="1">{not json</script>';
+    window.document.body.innerHTML = DAWN_FORM() + '<script type="application/json" data-upsellboost-data="1">{not json</script>';
     expect(() => window.eval(widget)).not.toThrow();
     const broken = page({ v: 1, api: "", css: "", deals: [{ id: "x", tt: "ALL", bars: [{ id: "b" }] }] });
     expect(broken.submit()).toBe(false);

@@ -8,25 +8,25 @@ import {
 import { bundleSets, dealMatches, reachedBar } from "../../../packages/core/src";
 
 /**
- * CartLift pricing engine.
+ * UpsellBoost pricing engine.
  *
  * The config is published by the app (app/lib/sync.server.ts → buildFunctionConfig)
- * onto this discount's `$app:cartlift/config` metafield. Its `collectionIds` key
+ * onto this discount's `$app:upsellboost/config` metafield. Its `collectionIds` key
  * doubles as the input-query variable for `inCollections`.
  *
  * Counting rules, mirroring Kaching:
  *  - Units of an eligible product count wherever they were added from, so a
  *    shopper adding the same product twice still climbs the tiers.
- *  - A line tagged `_cartlift=<dealId>` prefers that deal; untagged lines go to
+ *  - A line tagged `_upsellboost=<dealId>` prefers that deal; untagged lines go to
  *    the first eligible deal (config order is priority order).
  *  - Units are grouped per (deal, product), or per deal when `across` is set.
- *  - Bars may share a quantity (their discounts are then equal); `_cartlift_bar`
+ *  - Bars may share a quantity (their discounts are then equal); `_upsellboost_bar`
  *    on the group's lines says which one the shopper picked, else the first.
  *  - Gift, upsell and bundle lines never count toward tiers.
  *  - Mix & match deals also count the products of their pool (`mm`).
  *  - A deal limited to markets (`ctry`) only runs for those countries.
  *  - Complete-the-bundle bars (`k: "b"`) discount the lines tagged
- *    `_cartlift_bundle=<dealId>:<barId>`, each item per its own rule, for
+ *    `_upsellboost_bundle=<dealId>:<barId>`, each item per its own rule, for
  *    complete sets only.
  */
 
@@ -380,7 +380,7 @@ export function cartLinesDiscountsGenerateRun(
     });
   }
 
-  // Gifts: `_cartlift_gift=<dealId>`. Free only while a reached bar offers that variant.
+  // Gifts: `_upsellboost_gift=<dealId>`. Free only while a reached bar offers that variant.
   const giftsUsed = new Set<string>();
   for (const line of input.cart.lines) {
     const dealId = line.gift?.value;
@@ -408,7 +408,7 @@ export function cartLinesDiscountsGenerateRun(
     complementary.set(group.deal.id, set);
   }
 
-  // Upsells: `_cartlift_upsell=<dealId>:<upsellId>`. Discounted while the deal is in the cart.
+  // Upsells: `_upsellboost_upsell=<dealId>:<upsellId>`. Discounted while the deal is in the cart.
   // Line properties are shopper-controlled, so the tag alone proves nothing: the line
   // must be the upsell's own variant (or, for complementary upsells, a product Shopify
   // lists as complementary to a deal product in the cart), and only one unit per

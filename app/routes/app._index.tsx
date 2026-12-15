@@ -61,7 +61,7 @@ export default function Dashboard() {
   const usagePct = Math.min(100, Math.round((d.usage / d.plan.limit) * 100));
 
   return (
-    <s-page heading={t("CartLift")}>
+    <s-page heading={t("UpsellBoost")}>
       <s-button slot="primary-action" variant="primary" onClick={() => navigate("/app/deals/new?template=quantity_breaks")}>
         {t("Create deal")}
       </s-button>
@@ -71,11 +71,11 @@ export default function Dashboard() {
           <s-stack gap="base">
             <SetupStep
               done={steps[0]}
-              title="Turn on the CartLift app embed"
+              title="Turn on the UpsellBoost app embed"
               body={
                 d.embedEnabled === null
-                  ? "We couldn't read your theme settings. Open the theme editor and make sure CartLift deals is switched on under App embeds."
-                  : `CartLift shows deals through an app embed in ${d.themeName ?? "your theme"}. It's one click and you can turn it off at any time.`
+                  ? "We couldn't read your theme settings. Open the theme editor and make sure UpsellBoost deals is switched on under App embeds."
+                  : `UpsellBoost shows deals through an app embed in ${d.themeName ?? "your theme"}. It's one click and you can turn it off at any time.`
               }
               action={
                 <s-button href={d.embedUrl} target="_blank" variant={steps[0] ? "tertiary" : "primary"}>
@@ -114,7 +114,7 @@ export default function Dashboard() {
       <s-section slot="aside" heading={t("Plan usage")}>
         <s-stack gap="small-200">
           {d.devStore ? (
-            <s-text>{t("Development store — CartLift is free here, with no plan limit.")}</s-text>
+            <s-text>{t("Development store — UpsellBoost is free here, with no plan limit.")}</s-text>
           ) : (
             <>
               <s-text>
@@ -144,7 +144,7 @@ export default function Dashboard() {
         <s-unordered-list>
           <s-list-item>{t("Mark your middle bar as “Most popular” — shoppers anchor on it.")}</s-list-item>
           <s-list-item>{t("Add a free gift to your top bar to lift average order value.")}</s-list-item>
-          <s-list-item>Add ?cartlift=off to a product URL to see the page without CartLift.</s-list-item>
+          <s-list-item>Add ?upsellboost=off to a product URL to see the page without UpsellBoost.</s-list-item>
         </s-unordered-list>
       </s-section>
     </s-page>

@@ -12,13 +12,13 @@ import {
 } from "./assistant.server";
 import { normalizeConfig } from "./deals";
 
-const KEY_VARS = ["CARTLIFT_AI_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "CARTLIFT_AI_PROVIDER"];
+const KEY_VARS = ["UPSELLBOOST_AI_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "UPSELLBOOST_AI_PROVIDER"];
 let saved: Record<string, string | undefined>;
 
 beforeEach(() => {
   saved = Object.fromEntries(KEY_VARS.map((v) => [v, process.env[v]]));
   for (const v of KEY_VARS) delete process.env[v];
-  process.env.CARTLIFT_AI_KEY = "sk-test";
+  process.env.UPSELLBOOST_AI_KEY = "sk-test";
 });
 
 afterEach(() => {

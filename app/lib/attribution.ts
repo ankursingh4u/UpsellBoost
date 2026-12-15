@@ -2,7 +2,7 @@ import { reachedBar } from "../../packages/core/src";
 import { armConfig, type DealConfig } from "./deals";
 
 /**
- * Splits one order's CartLift lines (reported by the web pixel) into the
+ * Splits one order's UpsellBoost lines (reported by the web pixel) into the
  * analytics dimensions below a deal: which bar the order reached, which
  * products it bought, and which features (gift, upsell, bundle, mix & match)
  * it used. Bars are worked out with the Function's rules (same grouping,
@@ -20,7 +20,7 @@ export interface OrderLine {
   r: number;
   /** Bundle bar id (bundle lines). */
   b?: string;
-  /** `_cartlift_bar`: the bar picked when two share a quantity. */
+  /** `_upsellboost_bar`: the bar picked when two share a quantity. */
   t?: string;
 }
 

@@ -3,13 +3,13 @@
   product page. Uses the dynamic product source so it always matches the page.
 {%- endcomment -%}
 {%- assign cl_product = block.settings.product | default: product -%}
-<div class="cartlift-slot" data-product-id="{{ cl_product.id }}" {{ block.shopify_attributes }}></div>
-{%- render 'cartlift-data', product: cl_product, placement: 'block' -%}
-{%- render 'cartlift-cart', product: cl_product -%}
+<div class="upsellboost-slot" data-product-id="{{ cl_product.id }}" {{ block.shopify_attributes }}></div>
+{%- render 'upsellboost-data', product: cl_product, placement: 'block' -%}
+{%- render 'upsellboost-cart', product: cl_product -%}
 
 {% schema %}
 {
-  "name": "CartLift deals",
+  "name": "UpsellBoost deals",
   "target": "section",
   "enabled_on": { "templates": ["product"] },
   "settings": [

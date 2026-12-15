@@ -67,7 +67,7 @@ export async function backfillShopProfile(admin: AdminGraphql, domain: string) {
     }>(
       admin,
       `#graphql
-        query cartliftShopProfile {
+        query upsellboostShopProfile {
           shop {
             name
             contactEmail

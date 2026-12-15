@@ -1,4 +1,4 @@
--- In-app support: conversations between a shop and CartLift.
+-- In-app support: conversations between a shop and UpsellBoost.
 CREATE TYPE "SupportAuthor" AS ENUM ('MERCHANT', 'ASSISTANT', 'HUMAN');
 
 CREATE TABLE "SupportThread" (

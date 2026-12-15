@@ -15,22 +15,22 @@ query CartInput($collectionIds: [ID!]) {
           amount
         }
       }
-      deal: attribute(key: "_cartlift") {
+      deal: attribute(key: "_upsellboost") {
         value
       }
-      arm: attribute(key: "_cartlift_arm") {
+      arm: attribute(key: "_upsellboost_arm") {
         value
       }
-      bar: attribute(key: "_cartlift_bar") {
+      bar: attribute(key: "_upsellboost_bar") {
         value
       }
-      gift: attribute(key: "_cartlift_gift") {
+      gift: attribute(key: "_upsellboost_gift") {
         value
       }
-      upsell: attribute(key: "_cartlift_upsell") {
+      upsell: attribute(key: "_upsellboost_upsell") {
         value
       }
-      bundle: attribute(key: "_cartlift_bundle") {
+      bundle: attribute(key: "_upsellboost_bundle") {
         value
       }
       # A subscription line: the deal decides whether it counts (FnDeal.sub).
@@ -60,7 +60,7 @@ query CartInput($collectionIds: [ID!]) {
   }
   discount {
     discountClasses
-    metafield(namespace: "$app:cartlift", key: "config") {
+    metafield(namespace: "$app:upsellboost", key: "config") {
       jsonValue
     }
   }

@@ -6,7 +6,7 @@ export async function shopLocales(admin: AdminGraphql): Promise<{ locale: string
     const data = await gql<{ shopLocales: { locale: string; name: string; primary: boolean; published: boolean }[] }>(
       admin,
       `#graphql
-        query cartliftShopLocales { shopLocales { locale name primary published } }`,
+        query upsellboostShopLocales { shopLocales { locale name primary published } }`,
     );
     return data.shopLocales
       .filter((l) => l.published || l.primary)

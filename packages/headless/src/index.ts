@@ -1,12 +1,12 @@
 import { matchesTarget, priceBar, priceBundle, type DiscountType } from "../../core/src";
 
 /**
- * CartLift for headless storefronts (Hydrogen, Next, anything that builds its
+ * UpsellBoost for headless storefronts (Hydrogen, Next, anything that builds its
  * own cart).
  *
  * A headless storefront renders its own product page, so it cannot use the
  * theme widget — but the *contract* with checkout is the same: the discount
- * Function reads line attributes (`_cartlift`, `_cartlift_bar`, `_cartlift_gift`
+ * Function reads line attributes (`_upsellboost`, `_upsellboost_bar`, `_upsellboost_gift`
  * …), and prices every line from them. This module produces exactly those
  * lines, so a headless store gets the same discounts as a Liquid one.
  *
@@ -14,13 +14,13 @@ import { matchesTarget, priceBar, priceBundle, type DiscountType } from "../../c
  * component for rendering the bars.
  */
 
-/** The published storefront config (the `cartlift/deals` app metafield). */
-export interface CartLiftConfig {
+/** The published storefront config (the `upsellboost/deals` app metafield). */
+export interface UpsellBoostConfig {
   v: number;
-  deals: CartLiftDeal[];
+  deals: UpsellBoostDeal[];
 }
 
-export interface CartLiftDeal {
+export interface UpsellBoostDeal {
   id: string;
   name: string;
   tt: "ALL" | "PRODUCTS" | "COLLECTIONS" | "EXCEPT";
@@ -28,13 +28,13 @@ export interface CartLiftDeal {
   c: number[];
   s: string | null;
   e: string | null;
-  bars: CartLiftBar[];
+  bars: UpsellBoostBar[];
   ctry?: string[];
   sub?: { on: boolean; apply: "b" | "s" | "o"; one: string; sub: string; pre: "one" | "sub" };
   style?: Record<string, unknown>;
 }
 
-export interface CartLiftBar {
+export interface UpsellBoostBar {
   id: string;
   kind: "qty" | "bxgy" | "bundle";
   qty: number;
@@ -56,7 +56,7 @@ export interface HeadlessProduct {
 }
 
 /** A cart line, in the shape the Storefront API's cartLinesAdd takes. */
-export interface CartLiftLine {
+export interface UpsellBoostLine {
   merchandiseId: string;
   quantity: number;
   attributes: { key: string; value: string }[];
@@ -71,10 +71,10 @@ const gid = (type: "ProductVariant" | "SellingPlan", id: number | string) =>
  * schedule and market match. Deals are published in priority order.
  */
 export function dealFor(
-  config: CartLiftConfig | null | undefined,
+  config: UpsellBoostConfig | null | undefined,
   product: HeadlessProduct,
   options: { country?: string; now?: Date } = {},
-): CartLiftDeal | null {
+): UpsellBoostDeal | null {
   const now = options.now ?? new Date();
   const collections = product.collectionIds ?? [];
   for (const deal of config?.deals ?? []) {
@@ -88,7 +88,7 @@ export function dealFor(
 }
 
 /** The bar a shopper sees selected when the page opens. */
-export const initialBar = (deal: CartLiftDeal): CartLiftBar | undefined =>
+export const initialBar = (deal: UpsellBoostDeal): UpsellBoostBar | undefined =>
   deal.bars.find((b) => b.selected) ?? deal.bars[0];
 
 export interface BarPrice {
@@ -107,7 +107,7 @@ export interface BarPrice {
  * widget and the Function use, so the price a shopper is shown is the price
  * checkout charges.
  */
-export function barPrice(bar: CartLiftBar, unitPrice: number, compareAt = 0): BarPrice {
+export function barPrice(bar: UpsellBoostBar, unitPrice: number, compareAt = 0): BarPrice {
   const priced =
     bar.kind === "bundle"
       ? priceBundle(
@@ -146,27 +146,27 @@ export interface LineOptions {
  * The attributes are the contract with checkout — change them here and the
  * Discount Function stops recognising the lines.
  */
-export function linesFor(deal: CartLiftDeal, bar: CartLiftBar, options: LineOptions): CartLiftLine[] {
+export function linesFor(deal: UpsellBoostDeal, bar: UpsellBoostBar, options: LineOptions): UpsellBoostLine[] {
   const arm = options.arm || "A";
   // Two bars with the same quantity need the bar named, or checkout can't tell
   // which one the shopper picked.
   const tied = deal.bars.some((b, i) => deal.bars.some((o, j) => j !== i && o.qty === b.qty));
   const attributes = [
-    { key: "_cartlift", value: deal.id },
-    { key: "_cartlift_arm", value: arm },
-    ...(tied ? [{ key: "_cartlift_bar", value: bar.id }] : []),
+    { key: "_upsellboost", value: deal.id },
+    { key: "_upsellboost_arm", value: arm },
+    ...(tied ? [{ key: "_upsellboost_bar", value: bar.id }] : []),
   ];
   const plan = options.sellingPlanId != null ? { sellingPlanId: gid("SellingPlan", options.sellingPlanId) } : {};
-  const lines: CartLiftLine[] = [];
+  const lines: UpsellBoostLine[] = [];
 
   if (bar.kind === "bundle") {
     const tag = `${deal.id}:${bar.id}`;
     for (const item of bar.items ?? []) {
       const id = item.v == null ? options.variantId : item.v;
       const own = [
-        { key: "_cartlift_bundle", value: tag },
-        { key: "_cartlift_arm", value: arm },
-        ...(item.v == null ? [{ key: "_cartlift_main", value: "1" }] : []),
+        { key: "_upsellboost_bundle", value: tag },
+        { key: "_upsellboost_arm", value: arm },
+        ...(item.v == null ? [{ key: "_upsellboost_main", value: "1" }] : []),
       ];
       const same = lines.find((l) => l.merchandiseId === gid("ProductVariant", id) && sameAttributes(l.attributes, own));
       if (same) same.quantity += item.q;
@@ -189,13 +189,13 @@ export function linesFor(deal: CartLiftDeal, bar: CartLiftBar, options: LineOpti
     lines.push({
       merchandiseId: gid("ProductVariant", gift.id),
       quantity: 1,
-      attributes: [{ key: "_cartlift_gift", value: deal.id }],
+      attributes: [{ key: "_upsellboost_gift", value: deal.id }],
     });
   }
   return lines;
 }
 
-const sameAttributes = (a: CartLiftLine["attributes"], b: CartLiftLine["attributes"]) =>
+const sameAttributes = (a: UpsellBoostLine["attributes"], b: UpsellBoostLine["attributes"]) =>
   JSON.stringify(a) === JSON.stringify(b);
 
 /** The selling plans a variant can be bought on, from the Storefront API shape. */
@@ -205,7 +205,7 @@ export interface HeadlessAllocation {
 }
 
 /** Plans the shopper can pick, and what each costs (cents), when the deal offers them. */
-export function plansFor(deal: CartLiftDeal, allocations: HeadlessAllocation[] = []) {
+export function plansFor(deal: UpsellBoostDeal, allocations: HeadlessAllocation[] = []) {
   if (!deal.sub?.on) return [];
   return allocations.map((a) => ({
     id: a.sellingPlan.id,

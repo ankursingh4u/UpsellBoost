@@ -6,7 +6,7 @@ import { redactOrders } from "../lib/shop.server";
 /**
  * Mandatory compliance webhooks: /webhooks/compliance
  *
- * CartLift stores no customer data — deal stats are aggregates and DealOrder
+ * UpsellBoost stores no customer data — deal stats are aggregates and DealOrder
  * holds an order id and amounts only — so customers/data_request has nothing
  * to return. customers/redact still deletes the DealOrder rows of the listed
  * orders, as the privacy policy promises. shop/redact removes everything the

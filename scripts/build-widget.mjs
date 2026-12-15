@@ -11,10 +11,10 @@ import path from "node:path";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const ENTRIES = {
-  "cartlift.js": "packages/widget/src/cartlift.ts",
-  "cartlift-cart.js": "packages/widget/src/cartlift-cart.ts",
+  "upsellboost.js": "packages/widget/src/upsellboost.ts",
+  "upsellboost-cart.js": "packages/widget/src/upsellboost-cart.ts",
 };
-const BANNER = "/* CartLift — built from packages/widget/src by scripts/build-widget.mjs. Do not edit. */";
+const BANNER = "/* UpsellBoost — built from packages/widget/src by scripts/build-widget.mjs. Do not edit. */";
 
 export async function bundle() {
   const out = {};
@@ -36,7 +36,7 @@ export async function bundle() {
   return out;
 }
 
-const assetPath = (asset) => path.join(root, "extensions/cartlift-widget/assets", asset);
+const assetPath = (asset) => path.join(root, "extensions/upsellboost-widget/assets", asset);
 
 async function main() {
   const check = process.argv.includes("--check");

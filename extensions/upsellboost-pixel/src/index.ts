@@ -1,18 +1,18 @@
 import { register, type Checkout } from "@shopify/web-pixels-extension";
 
 /**
- * Attributes checkouts to CartLift deals.
+ * Attributes checkouts to UpsellBoost deals.
  *
- * The widget tags deal lines with `_cartlift` (deal id) and `_cartlift_arm`;
- * complete-the-bundle lines with `_cartlift_bundle` (`dealId:barId`), the
- * viewed product among them with `_cartlift_main`; gifts `_cartlift_gift`,
- * upsells `_cartlift_upsell`. It also remembers the deals a visitor saw
- * (`cartlift_seen` in localStorage).
+ * The widget tags deal lines with `_upsellboost` (deal id) and `_upsellboost_arm`;
+ * complete-the-bundle lines with `_upsellboost_bundle` (`dealId:barId`), the
+ * viewed product among them with `_upsellboost_main`; gifts `_upsellboost_gift`,
+ * upsells `_upsellboost_upsell`. It also remembers the deals a visitor saw
+ * (`upsellboost_seen` in localStorage).
  *
  *  - checkout_started: which deals the checkout contains (checkout rate).
  *  - checkout_completed: per deal, units, revenue after line discounts and
  *    "added revenue" (what was paid beyond a single unit, the number Kaching
- *    reports and bills on); every CartLift line, for bar / product / feature
+ *    reports and bills on); every UpsellBoost line, for bar / product / feature
  *    analytics; and the deals the visitor saw, for visitor conversion.
  */
 register(({ analytics, settings, browser }) => {
@@ -26,27 +26,27 @@ register(({ analytics, settings, browser }) => {
   const money = (n: number) => Math.round(n * 100) / 100;
   const numeric = (gid: unknown) => String(gid ?? "").split("/").pop() || "";
 
-  /** CartLift lines of a checkout, and per-deal totals. */
+  /** UpsellBoost lines of a checkout, and per-deal totals. */
   function read(checkout: Checkout) {
     const deals: Record<string, Agg> = {};
     const lines: Line[] = [];
     for (const line of checkout.lineItems || []) {
       const props: Record<string, string> = {};
       for (const p of line.properties || []) props[p.key] = p.value;
-      const [bundleDeal, bundleBar] = (props._cartlift_bundle ?? "").split(":");
-      const kind: Line["k"] | null = props._cartlift
+      const [bundleDeal, bundleBar] = (props._upsellboost_bundle ?? "").split(":");
+      const kind: Line["k"] | null = props._upsellboost
         ? "deal"
         : bundleDeal
           ? "bundle"
-          : props._cartlift_gift
+          : props._upsellboost_gift
             ? "gift"
-            : props._cartlift_upsell
+            : props._upsellboost_upsell
               ? "upsell"
               : null;
       if (!kind) continue;
-      const dealId = props._cartlift || bundleDeal || props._cartlift_gift || (props._cartlift_upsell ?? "").split(":")[0];
+      const dealId = props._upsellboost || bundleDeal || props._upsellboost_gift || (props._upsellboost_upsell ?? "").split(":")[0];
       if (!dealId) continue;
-      const arm = props._cartlift_arm || "A";
+      const arm = props._upsellboost_arm || "A";
 
       const agg = (deals[dealId] ||= { d: dealId, a: arm, units: 0, revenue: 0, single: {} });
       const paid = Number(line.finalLinePrice?.amount ?? 0);
@@ -56,7 +56,7 @@ register(({ analytics, settings, browser }) => {
         agg.units += line.quantity;
         // Added revenue is what was paid beyond one unit of each deal product;
         // for a bundle, beyond one unit of the main product only.
-        if (kind === "deal" || props._cartlift_main) {
+        if (kind === "deal" || props._upsellboost_main) {
           const productId = line.variant?.product?.id || line.variant?.id || "x";
           agg.single[productId] = Math.max(agg.single[productId] || 0, unit);
         }
@@ -71,8 +71,8 @@ register(({ analytics, settings, browser }) => {
         r: money(paid),
         u: money(unit),
         ...(bundleBar ? { b: bundleBar } : {}),
-        ...(props._cartlift_bar ? { t: props._cartlift_bar } : {}),
-        ...(props._cartlift_main ? { m: 1 as const } : {}),
+        ...(props._upsellboost_bar ? { t: props._upsellboost_bar } : {}),
+        ...(props._upsellboost_main ? { m: 1 as const } : {}),
         ...(line.sellingPlanAllocation ? { sp: 1 as const } : {}),
       });
     }
@@ -82,7 +82,7 @@ register(({ analytics, settings, browser }) => {
   /** Deals this visitor saw on the storefront: { dealId: arm }. */
   async function seenDeals(): Promise<{ d: string; a: string }[]> {
     try {
-      const raw = await browser.localStorage.getItem("cartlift_seen");
+      const raw = await browser.localStorage.getItem("upsellboost_seen");
       const seen = raw ? (JSON.parse(raw) as Record<string, string>) : {};
       return Object.entries(seen)
         .slice(0, 20)

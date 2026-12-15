@@ -1,10 +1,10 @@
-name = "CartLift analytics"
+name = "UpsellBoost analytics"
 type = "web_pixel_extension"
 uid = "d0b74eac-5418-410d-17e9-e3d9e65b83dee1754dbe"
 
 runtime_context = "strict"
 
-# Reports only that a checkout contained CartLift deal lines and their amounts.
+# Reports only that a checkout contained UpsellBoost deal lines and their amounts.
 [customer_privacy]
 analytics = true
 marketing = false
@@ -23,6 +23,6 @@ validations = [{ name = "min", value = "1" }]
 
 [settings.fields.api]
 name = "Events endpoint"
-description = "CartLift events URL."
+description = "UpsellBoost events URL."
 type = "single_line_text_field"
 validations = [{ name = "min", value = "1" }]

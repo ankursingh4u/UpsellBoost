@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { Window } from "happy-dom";
 import { describe, expect, test } from "vitest";
 
-import { cartLinesDiscountsGenerateRun } from "../../extensions/cartlift-discount/src/cart_lines_discounts_generate_run";
+import { cartLinesDiscountsGenerateRun } from "../../extensions/upsellboost-discount/src/cart_lines_discounts_generate_run";
 import { planGifts, mergePlan, type AjaxCart, type GiftConfig } from "../../packages/core/src/cart";
 import { buildFunctionConfig, buildGiftConfig } from "./sync.server";
 import { newBar, normalizeConfig, storefrontDeal, type DealTypeKey } from "./deals";
@@ -16,7 +16,7 @@ import { newBar, normalizeConfig, storefrontDeal, type DealTypeKey } from "./dea
  */
 
 const asset = readFileSync(
-  fileURLToPath(new URL("../../extensions/cartlift-widget/assets/cartlift.js", import.meta.url)),
+  fileURLToPath(new URL("../../extensions/upsellboost-widget/assets/upsellboost.js", import.meta.url)),
   "utf8",
 );
 
@@ -74,7 +74,7 @@ function shopper(deal: unknown, o: ShopOptions) {
     </section>`;
   const data = document.createElement("script");
   data.type = "application/json";
-  data.setAttribute("data-cartlift-data", "1");
+  data.setAttribute("data-upsellboost-data", "1");
   data.textContent = JSON.stringify({
     config: { v: 1, api: "", css: "", deals: [deal] },
     product: o.product,
@@ -94,7 +94,7 @@ function shopper(deal: unknown, o: ShopOptions) {
     select.dispatchEvent(new window.Event("change", { bubbles: true }) as unknown as Event);
   }
   const shown = document.querySelector(".cl-bar.is-selected .cl-price")?.textContent ?? "";
-  const buyNowHidden = Boolean(document.querySelector(".shopify-payment-button.cartlift-hidden"));
+  const buyNowHidden = Boolean(document.querySelector(".shopify-payment-button.upsellboost-hidden"));
   el("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }) as unknown as Event);
 
   let lines = posted[0]?.items;
@@ -125,12 +125,12 @@ function asFunctionInput(lines: PostedLine[], prices: Map<number, number>, confi
         id: `gid://shopify/CartLine/${i + 1}`,
         quantity: line.quantity,
         cost: { amountPerQuantity: { amount: String((prices.get(line.id) ?? 0) / 100) } },
-        deal: line.properties?._cartlift ? { value: line.properties._cartlift } : null,
-        arm: line.properties?._cartlift_arm ? { value: line.properties._cartlift_arm } : null,
-        bar: line.properties?._cartlift_bar ? { value: line.properties._cartlift_bar } : null,
-        gift: line.properties?._cartlift_gift ? { value: line.properties._cartlift_gift } : null,
-        upsell: line.properties?._cartlift_upsell ? { value: line.properties._cartlift_upsell } : null,
-        bundle: line.properties?._cartlift_bundle ? { value: line.properties._cartlift_bundle } : null,
+        deal: line.properties?._upsellboost ? { value: line.properties._upsellboost } : null,
+        arm: line.properties?._upsellboost_arm ? { value: line.properties._upsellboost_arm } : null,
+        bar: line.properties?._upsellboost_bar ? { value: line.properties._upsellboost_bar } : null,
+        gift: line.properties?._upsellboost_gift ? { value: line.properties._upsellboost_gift } : null,
+        upsell: line.properties?._upsellboost_upsell ? { value: line.properties._upsellboost_upsell } : null,
+        bundle: line.properties?._upsellboost_bundle ? { value: line.properties._upsellboost_bundle } : null,
         sellingPlanAllocation: null,
         merchandise: {
           __typename: "ProductVariant",
@@ -176,13 +176,13 @@ function charge(lines: PostedLine[], prices: Map<number, number>, result: Return
       amount = Math.round(c.value.fixedAmount.amount * 100);
     }
     amount = Math.min(amount, base);
-    if (targets.every((t: { i: number }) => lines[t.i].properties?._cartlift_gift)) giftOff += amount;
+    if (targets.every((t: { i: number }) => lines[t.i].properties?._upsellboost_gift)) giftOff += amount;
     else off += amount;
   }
   let full = 0;
   let giftFull = 0;
   lines.forEach((line, i) => {
-    if (line.properties?._cartlift_gift) giftFull += lineTotal(i);
+    if (line.properties?._upsellboost_gift) giftFull += lineTotal(i);
     else full += lineTotal(i);
   });
   return { paid: full - off, giftPaid: giftFull - giftOff };
@@ -402,7 +402,7 @@ describe("Phase 3: gift planning across two deals and cart edits", () => {
     // Apply the adds and re-plan: stable, nothing more to do (no loop).
     const next = {
       token: "t",
-      items: [...cart.items, line("g1", 99, 91, 1, { _cartlift_gift: "dA" }), line("g2", 99, 92, 1, { _cartlift_gift: "dB" })],
+      items: [...cart.items, line("g1", 99, 91, 1, { _upsellboost_gift: "dA" }), line("g2", 99, 92, 1, { _upsellboost_gift: "dB" })],
     } as unknown as AjaxCart;
     const again = planGifts(config, next, {})!;
     expect(again.adds).toEqual([]);
@@ -415,8 +415,8 @@ describe("Phase 3: gift planning across two deals and cart edits", () => {
       items: [
         line("a", 1, 11, 1),
         line("b", 2, 21, 2),
-        line("g1", 99, 91, 1, { _cartlift_gift: "dA" }),
-        line("g2", 99, 92, 1, { _cartlift_gift: "dB" }),
+        line("g1", 99, 91, 1, { _upsellboost_gift: "dA" }),
+        line("g2", 99, 92, 1, { _upsellboost_gift: "dB" }),
       ],
     } as unknown as AjaxCart;
     const plan = planGifts(config, cart, {})!;
@@ -425,17 +425,17 @@ describe("Phase 3: gift planning across two deals and cart edits", () => {
   });
 
   test("a gift line whose quantity the shopper raised is trimmed back to one", () => {
-    const cart = { token: "t", items: [line("a", 1, 11, 2), line("g1", 99, 91, 4, { _cartlift_gift: "dA" })] } as unknown as AjaxCart;
+    const cart = { token: "t", items: [line("a", 1, 11, 2), line("g1", 99, 91, 4, { _upsellboost_gift: "dA" })] } as unknown as AjaxCart;
     expect(planGifts(config, cart, {})!.updates).toEqual({ g1: 1 });
   });
 
   test("a forged gift tag for a deal that doesn't exist is removed", () => {
-    const cart = { token: "t", items: [line("a", 1, 11, 2), line("x", 99, 91, 1, { _cartlift_gift: "nope" })] } as unknown as AjaxCart;
+    const cart = { token: "t", items: [line("a", 1, 11, 2), line("x", 99, 91, 1, { _upsellboost_gift: "nope" })] } as unknown as AjaxCart;
     expect(planGifts(config, cart, {})!.updates).toEqual({ x: 0 });
   });
 
   test("merge: plain line of the same variant moves onto the tagged line", () => {
-    const cart = { token: "t", items: [line("a", 1, 11, 2, { _cartlift: "dA" }), line("p", 1, 11, 1)] } as unknown as AjaxCart;
+    const cart = { token: "t", items: [line("a", 1, 11, 2, { _upsellboost: "dA" }), line("p", 1, 11, 1)] } as unknown as AjaxCart;
     const merged = mergePlan(cart);
     expect(merged).toEqual({ a: 3, p: 0 });
   });

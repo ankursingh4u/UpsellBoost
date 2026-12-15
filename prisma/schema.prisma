@@ -1,4 +1,4 @@
-// CartLift — quantity breaks, BOGO, gifts and upsells for Shopify.
+// UpsellBoost — quantity breaks, BOGO, gifts and upsells for Shopify.
 //
 // Deal.config holds everything the editor edits (bars, style, texts) as JSON so
 // new bar/style options never need a migration. Targeting and schedule stay as
@@ -56,7 +56,7 @@ model Shop {
   // Partner development store: free, and never nagged about plan limits.
   devStore       Boolean   @default(false)
   plan           Plan      @default(FREE)
-  // GID of the single automatic app discount that runs the CartLift function.
+  // GID of the single automatic app discount that runs the UpsellBoost function.
   discountId     String?
   pixelId        String?
   // Global settings: custom CSS, default style overrides.

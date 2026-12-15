@@ -1,29 +1,29 @@
 /*
- * CartLift storefront widget — built to extensions/cartlift-widget/assets/cartlift.js
+ * UpsellBoost storefront widget — built to extensions/upsellboost-widget/assets/upsellboost.js
  * by scripts/build-widget.mjs. Edit this source, not the built asset.
  *
- * Reads the config inlined by snippets/cartlift-data.liquid and renders the
+ * Reads the config inlined by snippets/upsellboost-data.liquid and renders the
  * deal bars on the product page (see storefront.ts). Checkout prices come from
  * the Discount Function; both use packages/core, so the numbers match.
  *
- * `window.CartLift.preview()` is used by the admin editor for a live preview.
+ * `window.UpsellBoost.preview()` is used by the admin editor for a live preview.
  */
 import { formatMoney, priceBar } from "../../core/src";
 import { initialBar, renderDeal } from "./render";
 import { init, watchForChanges } from "./storefront";
 import type { RenderCtx, RenderState, SfDeal } from "./types";
 
-interface CartLiftGlobal {
+interface UpsellBoostGlobal {
   loaded?: boolean;
   preview?: (el: HTMLElement, deal: SfDeal, ctx: RenderCtx) => (deal: SfDeal, ctx?: RenderCtx) => void;
   priceBar?: typeof priceBar;
   formatMoney?: typeof formatMoney;
 }
 
-const w = window as unknown as { CartLift?: CartLiftGlobal };
+const w = window as unknown as { UpsellBoost?: UpsellBoostGlobal };
 
-if (!w.CartLift?.loaded) {
-  const CL: CartLiftGlobal = (w.CartLift = w.CartLift || {});
+if (!w.UpsellBoost?.loaded) {
+  const CL: UpsellBoostGlobal = (w.UpsellBoost = w.UpsellBoost || {});
   CL.loaded = true;
 
   /**

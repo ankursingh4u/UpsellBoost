@@ -1,4 +1,4 @@
-# CartLift — implementation plan for the missing features
+# UpsellBoost — implementation plan for the missing features
 
 How each gap in [`PARITY.md`](PARITY.md) gets built. Phases match PARITY.md.
 Every feature lists the same layers so nothing is forgotten:
@@ -6,8 +6,8 @@ Every feature lists the same layers so nothing is forgotten:
 - **Model** — `DealConfig` (`app/lib/deals.ts`, JSON, no migration) or Prisma schema
 - **Admin** — editor/pages in `app/routes`
 - **Sync** — what `app/lib/sync.server.ts` publishes (Function config, storefront config, gift config)
-- **Widget** — `extensions/cartlift-widget` (renderer, cart watcher, Liquid)
-- **Function** — `extensions/cartlift-discount`
+- **Widget** — `extensions/upsellboost-widget` (renderer, cart watcher, Liquid)
+- **Function** — `extensions/upsellboost-discount`
 - **Tests** — what proves it
 
 API facts verified 2026-09-22 against shopify.dev are marked ✔; anything to
@@ -18,7 +18,7 @@ confirm at the start of the phase is marked *(verify)*.
 ## Cross-cutting decisions (land in Phase 0, used by every later phase)
 
 ### A. One pricing core, one widget build
-Pricing is written three times today (admin `deals.ts`, `cartlift.js`, the
+Pricing is written three times today (admin `deals.ts`, `upsellboost.js`, the
 Function). The later phases add bundle-upsell, extra-% BXGY, subscriptions and
 markets — tripling each of those is how bugs ship.
 
@@ -27,8 +27,8 @@ markets — tripling each of those is how bugs ship.
 - Function imports it directly (Javy bundles it).
 - Widget moves to TypeScript source in `packages/widget/src/` (theme app
   extensions may only contain assets/blocks/locales/snippets), bundled by
-  esbuild (`scripts/build-widget.mjs`) into the extension's `assets/cartlift.js`
-  and `assets/cartlift-cart.js`. `npm run deploy` and `npm run build` build it
+  esbuild (`scripts/build-widget.mjs`) into the extension's `assets/upsellboost.js`
+  and `assets/upsellboost-cart.js`. `npm run deploy` and `npm run build` build it
   first; a test fails if the committed assets are stale. ✅ Done in Phase 0.
 - Admin preview keeps loading the built asset (`?url`), so preview = storefront.
 - Existing parity tests become tests of `packages/core` plus a thin check that
@@ -43,7 +43,7 @@ markets — tripling each of those is how bugs ship.
   under ~64 KB. Translations and large lists go into separate metafields (see 5.1).
 
 ### C. Storefront performance budget (Built for Shopify)
-- `cartlift.js` ≤ 25 KB gzip for the core path; the mix-and-match modal, swatches,
+- `upsellboost.js` ≤ 25 KB gzip for the core path; the mix-and-match modal, swatches,
   sticky bar and savings bar are split chunks loaded only when a deal uses them.
 - No layout shift: the slot reserves height before render.
 
@@ -76,7 +76,7 @@ Deploy) → startup sync republishes shops → Playwright smoke → update PARIT
 ## Phase 0 — Align & harden
 
 ### 0.1 Security: bind upsell discounts to their product  **(P0)**
-The Function discounts any line tagged `_cartlift_upsell=<deal>:<upsell>`
+The Function discounts any line tagged `_upsellboost_upsell=<deal>:<upsell>`
 without checking the product (`cart_lines_discounts_generate_run.ts:283-293`).
 Line properties are shopper-controlled, so any product can get the upsell price.
 - **Sync:** add the variant to each Function upsell: `ups: [{ id, v, dt, dv }]`.
@@ -102,7 +102,7 @@ Kaching merges the same variant added twice (e.g. once through the widget, once
 from a collection page) into one line.
 - **Widget:** extend the cart watcher: load it whenever any deal is live (not only
   gift deals — publish `g` → `live` flag), and when two lines have the same variant
-  and one carries `_cartlift`, move the untagged quantity onto the tagged line
+  and one carries `_upsellboost`, move the untagged quantity onto the tagged line
   (`/cart/update.js`). Skip lines with selling plans or other app properties.
 - **Tests:** runtime-sim scenarios for merge + no merge across different properties.
 
@@ -148,7 +148,7 @@ existing behaviour unchanged (parity tests green).
 
 ### 1.5 Swatches
 - **Model:** `DealStyle.variants = { display: "dropdown"|"swatch", source: "color"|"image"|"variant_image", shape: "circle"|"rounded"|"square", size: number }`.
-- **Liquid:** `cartlift-data` emits options with swatch data:
+- **Liquid:** `upsellboost-data` emits options with swatch data:
   `product.options_with_values[].values[].swatch.color / .image` ✔ (Shopify option swatches), plus `variant.featured_image`.
 - **Widget:** per-unit picker becomes option-based (one control per option,
   resolved to a variant) instead of a flat variant list; sold-out combinations
@@ -183,11 +183,11 @@ existing behaviour unchanged (parity tests green).
   a single candidate per line avoids the question)*.
 
 ### 1.10 Custom element + events
-- **Widget:** `customElements.define("cartlift-bundle")`; attributes
+- **Widget:** `customElements.define("upsellboost-bundle")`; attributes
   `product-id`, `product-handle`. Must sit inside a product form (same as Kaching).
   Product data: `/products/<handle>.js`; collections via the app proxy (6.3).
-- **Events** on the widget root: `cartlift:bar-selected` (exists),
-  `cartlift:variant-selected`, `cartlift:variants-changed`
+- **Events** on the widget root: `upsellboost:bar-selected` (exists),
+  `upsellboost:variant-selected`, `upsellboost:variants-changed`
   `{ variantIdQuantities, price, formattedPrice }`. Document them.
 
 ### 1.11 Preview on a real product
@@ -207,7 +207,7 @@ existing behaviour unchanged (parity tests green).
 - **Widget:** "Choose products" slots per unit → modal (lazy chunk) listing
   eligible products: `/collections/<handle>/products.json` or `/products.json`,
   paginated, with search; variant pick inside the modal; adds all lines with
-  `_cartlift=<deal>`.
+  `_upsellboost=<deal>`.
 - **Function:** already counts across products when `across` is set ✔; eligibility
   must use the mix-match set.
 - **Tests:** core tests for mixed carts; DOM tests for the modal.
@@ -216,7 +216,7 @@ existing behaviour unchanged (parity tests green).
 - **Model:** `Bar.kind = "bundle"`, `Bar.items: { variant, qty, discountType, discountValue }[]`
   (the main product is always item 0).
 - **Widget:** renders the items with images and checkboxes/pickers; adds every
-  line tagged `_cartlift_bundle=<deal>:<bar>`.
+  line tagged `_upsellboost_bundle=<deal>:<bar>`.
 - **Function:** find complete sets = min over items of `floor(lineQty / item.qty)`;
   discount each component per its own rule for complete sets only; verify every
   tagged line's variant belongs to the bar (0.1 rule).
@@ -239,8 +239,8 @@ gifts, subscription — disabled until 5.4), each seeding config via `templateBa
 ## Phase 3 — Analytics 2.0 + A/B testing
 
 ### 3.1 Richer events
-- **Widget:** lines carry `_cartlift_bar`; beacons carry bar + product
-  (`{ t, d, a, b, p }`); a `cartlift_seen` flag in localStorage marks visitors who saw a deal.
+- **Widget:** lines carry `_upsellboost_bar`; beacons carry bar + product
+  (`{ t, d, a, b, p }`); a `upsellboost_seen` flag in localStorage marks visitors who saw a deal.
 - **Pixel:** reads the flag via `browser.localStorage` so orders from deal
   viewers count as eligible even without deal lines; reports per-line
   variant, quantity, bar, price, and whether it had a selling plan.
@@ -284,7 +284,7 @@ tables Bundles / Bars / Features / Products with selectable KPI columns;
 ### 4.1 Style controls
 `DealStyle` gains typography (title/subtitle/price sizes and weights), border
 width, bar gap/padding, image size, gift/upsell colours, "plain" layout. All map
-to CSS variables in `cartlift.css`; editor groups them like Kaching's
+to CSS variables in `upsellboost.css`; editor groups them like Kaching's
 "Settings & style".
 
 ### 4.2 Preset themes and Brand Colors
@@ -319,8 +319,8 @@ the product form; fixed bar with the selected tier and a button that submits the
 - **Model:** `DealTranslation` table (dealId, locale, JSON of bar/upsell/gift/
   highlight/block-title strings) + shop-level widget strings ("each", "Sold out",
   "+ FREE gift", modal labels…).
-- **Sync:** one metafield per locale `cartlift/i18n_<locale>`; Liquid reads
-  `app.metafields.cartlift[key]` for `request.locale.iso_code` — keeps the main config small.
+- **Sync:** one metafield per locale `upsellboost/i18n_<locale>`; Liquid reads
+  `app.metafields.upsellboost[key]` for `request.locale.iso_code` — keeps the main config small.
 - **Admin:** "Translations" screen per deal; store languages via `shopLocales` (`read_locales`).
 - **Auto-translate:** server action calling the Claude API (Sonnet), keeping
   `{{variables}}` intact, merchant reviews before saving. Load the `claude-api`
@@ -358,12 +358,12 @@ human review; lint rule against hard-coded strings in routes.
 - **Translations** live in the deal's own config (`config.translations[locale]`)
   and in shop settings (`settings.i18n[locale]`) rather than a new table — one
   less migration, and a deal carries its texts when it is duplicated. Publishing
-  writes one `cartlift/i18n_<locale>` metafield per language; a language whose
+  writes one `upsellboost/i18n_<locale>` metafield per language; a language whose
   texts are all removed is cleared on the next publish (`settings.locales`
   remembers what was published). The widget swaps texts in `packages/widget/src/i18n.ts`
   and falls back to the written text everywhere.
 - **Auto-translate** is `app/lib/translate.server.ts` (Claude API, effort "low",
-  `CARTLIFT_TRANSLATE_MODEL` to override). A translation that lost or renamed a
+  `UPSELLBOOST_TRANSLATE_MODEL` to override). A translation that lost or renamed a
   `{{variable}}` keeps its source text. Needs `ANTHROPIC_API_KEY` on the server.
 - **The admin's nine languages** are keyed by the English source text
   (`app/lib/admin-i18n.tsx` + `app/locales/<lang>.json`), so a missing or
@@ -409,10 +409,10 @@ usage line + monthly `appUsageRecordCreate` for overage).
 - Publish a help page per integration.
 
 ### 6.3 App proxy + headless
-- **App proxy** `/apps/cartlift/*` (configured in `shopify.app.toml`, HMAC-verified):
+- **App proxy** `/apps/upsellboost/*` (configured in `shopify.app.toml`, HMAC-verified):
   `config` (deals for a product incl. collection membership) — also used by the
   custom element (1.10).
-- **`@cartlift/react`** package: renders from `packages/core`, adds via Storefront
+- **`@upsellboost/react`** package: renders from `packages/core`, adds via Storefront
   API `cartLinesAdd` with line attributes; Hydrogen example app.
 
 **Exit:** PARITY 1.8 ✅ and billing rows ✅.

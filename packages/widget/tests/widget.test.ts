@@ -5,7 +5,7 @@ import { describe, expect, test } from "vitest";
 import { bundle } from "../../../scripts/build-widget.mjs";
 
 const asset = (name: string) =>
-  readFileSync(fileURLToPath(new URL(`../../../extensions/cartlift-widget/assets/${name}`, import.meta.url)), "utf8");
+  readFileSync(fileURLToPath(new URL(`../../../extensions/upsellboost-widget/assets/${name}`, import.meta.url)), "utf8");
 
 describe("built assets", () => {
   test("match packages/widget/src (run `npm run build:widget` after editing)", async () => {
@@ -89,7 +89,7 @@ function productPage(
     </section>`;
   const data = document.createElement("script");
   data.type = "application/json";
-  data.setAttribute("data-cartlift-data", "1");
+  data.setAttribute("data-upsellboost-data", "1");
   data.textContent = JSON.stringify({
     config: { v: 1, api: "", css: "", deals: [deal] },
     product,
@@ -102,10 +102,10 @@ function productPage(
   document.body.appendChild(data);
   const form = document.querySelector("form")!;
   form.addEventListener("submit", () => themeSubmits.push(1));
-  for (const name of ["cartlift:bar-selected", "cartlift:variant-selected", "cartlift:variants-changed"]) {
+  for (const name of ["upsellboost:bar-selected", "upsellboost:variant-selected", "upsellboost:variants-changed"]) {
     document.addEventListener(name, (e) => events.push([name, (e as unknown as { detail: Json }).detail]));
   }
-  window.eval(asset("cartlift.js"));
+  window.eval(asset("upsellboost.js"));
 
   const $ = (selector: string) => document.querySelector(selector) as unknown as HTMLElement | null;
   const input = (name: string) => (form.querySelector(`[name="${name}"]`) as unknown as { value: string } | null)?.value;
@@ -140,8 +140,8 @@ describe("storefront widget", () => {
     expect(page.document.querySelectorAll(".cl-bar")).toHaveLength(2);
     expect(page.$(".cl-bar.is-selected .cl-price")?.textContent).toBe("$36.00");
     expect(page.input("quantity")).toBe("2");
-    expect(page.input("properties[_cartlift]")).toBe("d1");
-    expect(page.input("properties[_cartlift_bar]")).toBeUndefined();
+    expect(page.input("properties[_upsellboost]")).toBe("d1");
+    expect(page.input("properties[_upsellboost_bar]")).toBeUndefined();
     page.click('[data-bar="b1"]');
     expect(page.input("quantity")).toBe("1");
     // A single line goes through the theme's own add to cart.
@@ -154,7 +154,7 @@ describe("storefront widget", () => {
       deal([bar({ id: "b1" }), bar({ id: "plain", qty: 2, dt: "percentage", dv: 10 }), bar({ id: "gifted", qty: 2, dt: "percentage", dv: 10 })]),
     );
     page.click('[data-bar="gifted"]');
-    expect(page.input("properties[_cartlift_bar]")).toBe("gifted");
+    expect(page.input("properties[_upsellboost_bar]")).toBe("gifted");
   });
 
   test("a gift makes it a multi-line add posted by the widget", () => {
@@ -164,8 +164,8 @@ describe("storefront widget", () => {
     expect(page.themeSubmits).toHaveLength(0);
     expect(page.added()).toEqual({
       items: [
-        { id: 11, quantity: 2, properties: { _cartlift: "d1", _cartlift_arm: "A" } },
-        { id: 555, quantity: 1, properties: { _cartlift_gift: "d1" } },
+        { id: 11, quantity: 2, properties: { _upsellboost: "d1", _upsellboost_arm: "A" } },
+        { id: 555, quantity: 1, properties: { _upsellboost_gift: "d1" } },
       ],
     });
   });
@@ -219,11 +219,11 @@ describe("Phase 1: variants", () => {
     page.choose('select[data-unit="1"][data-opt="0"]', "L");
     const colors = [...page.document.querySelectorAll('select[data-unit="1"][data-opt="1"] option')].map((o) => o.textContent);
     expect(colors).toEqual(["Red", "Blue — sold out"]);
-    expect(page.events.find(([n]) => n === "cartlift:variant-selected")?.[1]).toEqual({ dealId: "d1", unit: 1, variantId: 23 });
+    expect(page.events.find(([n]) => n === "upsellboost:variant-selected")?.[1]).toEqual({ dealId: "d1", unit: 1, variantId: 23 });
     expect(page.submit()).toBe(true);
     expect(page.added()?.items).toEqual([
-      { id: 21, quantity: 1, properties: { _cartlift: "d1", _cartlift_arm: "A" } },
-      { id: 23, quantity: 1, properties: { _cartlift: "d1", _cartlift_arm: "A" } },
+      { id: 21, quantity: 1, properties: { _upsellboost: "d1", _upsellboost_arm: "A" } },
+      { id: 23, quantity: 1, properties: { _upsellboost: "d1", _upsellboost_arm: "A" } },
     ]);
   });
 
@@ -281,8 +281,8 @@ describe("Phase 1: variants", () => {
     // 24 is sold out → units get 22 and 23.
     expect(page.submit()).toBe(true);
     expect(page.added()?.items).toEqual([
-      { id: 22, quantity: 1, properties: { _cartlift: "d1", _cartlift_arm: "A" } },
-      { id: 23, quantity: 1, properties: { _cartlift: "d1", _cartlift_arm: "A" } },
+      { id: 22, quantity: 1, properties: { _upsellboost: "d1", _upsellboost_arm: "A" } },
+      { id: 23, quantity: 1, properties: { _upsellboost: "d1", _upsellboost_arm: "A" } },
     ]);
   });
 
@@ -308,19 +308,19 @@ describe("Phase 1: upsells, placement, events", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain("Add Cap for $9.00");
     expect(page.submit()).toBe(true);
-    expect(page.added()?.items).toContainEqual({ id: 70, quantity: 1, properties: { _cartlift_upsell: "d1:u1" } });
+    expect(page.added()?.items).toContainEqual({ id: 70, quantity: 1, properties: { _upsellboost_upsell: "d1:u1" } });
   });
 
-  test("<cartlift-bundle> in the product form is used as the placement", () => {
-    const page = productPage(deal([bar({ id: "b1" })]), { inForm: '<cartlift-bundle product-id="1"></cartlift-bundle>' });
-    expect(page.$("cartlift-bundle .cl-block")).not.toBeNull();
+  test("<upsellboost-bundle> in the product form is used as the placement", () => {
+    const page = productPage(deal([bar({ id: "b1" })]), { inForm: '<upsellboost-bundle product-id="1"></upsellboost-bundle>' });
+    expect(page.$("upsellboost-bundle .cl-block")).not.toBeNull();
     expect(page.document.querySelectorAll(".cl-block")).toHaveLength(1);
   });
 
   test("variants-changed reports the lines and bundle price", () => {
     const page = productPage(deal([bar({ id: "b1" }), bar({ id: "b2", qty: 3, dt: "percentage", dv: 20 })]));
     page.click('[data-bar="b2"]');
-    const last = page.events.filter(([n]) => n === "cartlift:variants-changed").pop()?.[1];
+    const last = page.events.filter(([n]) => n === "upsellboost:variants-changed").pop()?.[1];
     expect(last).toEqual({ dealId: "d1", barId: "b2", variantIdQuantities: { 11: 3 }, price: 4800, formattedPrice: "$48.00" });
   });
 });
@@ -333,9 +333,9 @@ describe("Phase 2: gifts", () => {
     expect(page.document.querySelectorAll(".cl-bar.is-selected .cl-gift")).toHaveLength(2);
     expect(page.submit()).toBe(true);
     expect(page.added()?.items).toEqual([
-      { id: 11, quantity: 2, properties: { _cartlift: "d1", _cartlift_arm: "A" } },
-      { id: 91, quantity: 1, properties: { _cartlift_gift: "d1" } },
-      { id: 92, quantity: 1, properties: { _cartlift_gift: "d1" } },
+      { id: 11, quantity: 2, properties: { _upsellboost: "d1", _upsellboost_arm: "A" } },
+      { id: 91, quantity: 1, properties: { _upsellboost_gift: "d1" } },
+      { id: 92, quantity: 1, properties: { _upsellboost_gift: "d1" } },
     ]);
   });
 
@@ -390,8 +390,8 @@ describe("Phase 2: complete the bundle", () => {
     const page = productPage(deal([bar({ id: "b1" }), bundleBar]));
     expect(page.submit()).toBe(true);
     expect(page.added()?.items).toEqual([
-      { id: 11, quantity: 1, properties: { _cartlift_bundle: "d1:set", _cartlift_arm: "A", _cartlift_main: "1" } },
-      { id: 70, quantity: 1, properties: { _cartlift_bundle: "d1:set", _cartlift_arm: "A" } },
+      { id: 11, quantity: 1, properties: { _upsellboost_bundle: "d1:set", _upsellboost_arm: "A", _upsellboost_main: "1" } },
+      { id: 70, quantity: 1, properties: { _upsellboost_bundle: "d1:set", _upsellboost_arm: "A" } },
     ]);
   });
 });
@@ -440,9 +440,9 @@ describe("Phase 2: mix & match", () => {
     expect(page.$(".cl-bar.is-selected .cl-price")?.textContent).toBe("$43.20");
     expect(page.submit()).toBe(true);
     expect(page.added()?.items).toEqual([
-      { id: 11, quantity: 1, properties: { _cartlift: "d1", _cartlift_arm: "A" } },
-      { id: 70, quantity: 1, properties: { _cartlift: "d1", _cartlift_arm: "A" } },
-      { id: 81, quantity: 1, properties: { _cartlift: "d1", _cartlift_arm: "A" } },
+      { id: 11, quantity: 1, properties: { _upsellboost: "d1", _upsellboost_arm: "A" } },
+      { id: 70, quantity: 1, properties: { _upsellboost: "d1", _upsellboost_arm: "A" } },
+      { id: 81, quantity: 1, properties: { _upsellboost: "d1", _upsellboost_arm: "A" } },
     ]);
   });
 
@@ -469,10 +469,10 @@ describe("Phase 3: A/B arms and tracking", () => {
   });
 
   test("a visitor in arm B sees B's bars and style, and lines carry the arm", () => {
-    const page = productPage(abDeal, { storage: { cartlift_arm_d1: "B" } });
+    const page = productPage(abDeal, { storage: { upsellboost_arm_d1: "B" } });
     expect([...page.document.querySelectorAll(".cl-bar")].map((b) => b.getAttribute("data-bar"))).toEqual(["b3"]);
     expect(page.$(".cl-block")?.className).toContain("cl-layout-grid");
-    expect(page.input("properties[_cartlift_arm]")).toBe("B");
+    expect(page.input("properties[_upsellboost_arm]")).toBe("B");
     expect(page.input("quantity")).toBe("3");
   });
 
@@ -481,18 +481,18 @@ describe("Phase 3: A/B arms and tracking", () => {
     (page.document.defaultView as unknown as { localStorage: Storage }).localStorage.getItem(key);
 
   test("arm A keeps the deal; the seen deal is remembered with its arm", async () => {
-    const page = productPage(abDeal, { storage: { cartlift_arm_d1: "A" } });
+    const page = productPage(abDeal, { storage: { upsellboost_arm_d1: "A" } });
     expect([...page.document.querySelectorAll(".cl-bar")].map((b) => b.getAttribute("data-bar"))).toEqual(["a1", "a2"]);
     await tick();
-    expect(JSON.parse(stored(page, "cartlift_seen") || "{}")).toEqual({ d1: "A" });
+    expect(JSON.parse(stored(page, "upsellboost_seen") || "{}")).toEqual({ d1: "A" });
   });
 
   test("without analytics consent the deal still shows, but nothing is stored", async () => {
     const page = productPage(abDeal, { shopify: { customerPrivacy: { analyticsProcessingAllowed: () => false } } });
     expect(page.document.querySelectorAll(".cl-bar").length).toBeGreaterThan(0);
     await tick();
-    expect(stored(page, "cartlift_seen")).toBeNull();
-    expect(stored(page, "cartlift_arm_d1")).toBeNull();
+    expect(stored(page, "upsellboost_seen")).toBeNull();
+    expect(stored(page, "upsellboost_arm_d1")).toBeNull();
   });
 
   test("consent is asked through Shopify.loadFeatures when the API isn't loaded yet", async () => {
@@ -505,8 +505,8 @@ describe("Phase 3: A/B arms and tracking", () => {
     };
     const page = productPage(abDeal, { shopify });
     await tick();
-    expect(stored(page, "cartlift_arm_d1")).toBeNull();
-    expect(stored(page, "cartlift_seen")).toBeNull();
+    expect(stored(page, "upsellboost_arm_d1")).toBeNull();
+    expect(stored(page, "upsellboost_seen")).toBeNull();
   });
 });
 
@@ -565,7 +565,7 @@ describe("Phase 4: design", () => {
 
   test("deal CSS is scoped to the deal and can't close its style element", () => {
     const page = productPage(deal([bar({ id: "b1" })], { style: { layout: "vertical", customCss: ".cl-bar{color:red}</style><b id=x>" } }));
-    const style = page.$('style[data-cartlift-css="d1"]')!;
+    const style = page.$('style[data-upsellboost-css="d1"]')!;
     expect(style.textContent).toBe('.cl-block[data-deal="d1"]{.cl-bar{color:red}<' + "\\" + '/style><b id=x>}');
     expect(page.$("b#x")).toBeNull();
   });
@@ -577,13 +577,13 @@ describe("Phase 4: design", () => {
     expect(store.$(".cl-html--above p.note")?.textContent).toBe("Ships today");
     expect(store.$(".cl-html--above script")).not.toBeNull();
 
-    // The admin preview (window.CartLift.preview) strips them.
+    // The admin preview (window.UpsellBoost.preview) strips them.
     const view = store.document.defaultView as unknown as {
-      CartLift: { preview: (el: unknown, deal: unknown, ctx: unknown) => void };
+      UpsellBoost: { preview: (el: unknown, deal: unknown, ctx: unknown) => void };
       document: Document;
     };
     const el = view.document.createElement("div");
-    view.CartLift.preview(el, d, { product: TEE, moneyFormat: "${{amount}}", rate: 1 });
+    view.UpsellBoost.preview(el, d, { product: TEE, moneyFormat: "${{amount}}", rate: 1 });
     expect(el.querySelector(".cl-html--above p.note")?.textContent).toBe("Ships today");
     expect(el.querySelector("script")).toBeNull();
     expect(el.querySelector("img")?.getAttribute("onerror")).toBeNull();
@@ -682,9 +682,9 @@ describe("Phase 5: subscriptions", () => {
     expect(page.submit()).toBe(true);
     expect(page.added()).toEqual({
       items: [
-        { id: 11, quantity: 2, properties: { _cartlift: "d1", _cartlift_arm: "A" }, selling_plan: PLAN },
+        { id: 11, quantity: 2, properties: { _upsellboost: "d1", _upsellboost_arm: "A" }, selling_plan: PLAN },
         // The gift is a one-time item, never a subscription.
-        { id: 555, quantity: 1, properties: { _cartlift_gift: "d1" } },
+        { id: 555, quantity: 1, properties: { _upsellboost_gift: "d1" } },
       ],
     });
   });
@@ -717,7 +717,7 @@ describe("Phase 5: subscriptions", () => {
       ...withPlans(),
       inForm: '<fieldset class="selling-plan"><input type="radio" name="selling_plan" value="502" checked></fieldset>',
     });
-    expect(page.$("fieldset.selling-plan")?.className).toContain("cartlift-hidden");
+    expect(page.$("fieldset.selling-plan")?.className).toContain("upsellboost-hidden");
     expect((page.$('input[type="radio"][name="selling_plan"]') as unknown as { disabled: boolean }).disabled).toBe(true);
     page.click('[data-plan="501"]');
     const posted = Array.from(page.document.querySelectorAll('[name="selling_plan"]'))
@@ -746,7 +746,7 @@ describe("Phase 6: page builders and late-rendered forms", () => {
     (window.navigator as unknown as { sendBeacon: () => boolean }).sendBeacon = () => true;
     const data = document.createElement("script");
     data.type = "application/json";
-    data.setAttribute("data-cartlift-data", "1");
+    data.setAttribute("data-upsellboost-data", "1");
     data.textContent = JSON.stringify({
       config: { v: 1, api: "", css: "", deals: [deal] },
       product: TEE,
@@ -756,7 +756,7 @@ describe("Phase 6: page builders and late-rendered forms", () => {
       placement: "auto",
     });
     document.body.appendChild(data);
-    window.eval(asset("cartlift.js"));
+    window.eval(asset("upsellboost.js"));
 
     const render = () => {
       document.body.insertAdjacentHTML(

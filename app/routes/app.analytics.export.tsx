@@ -47,7 +47,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   return new Response([HEADER.join(","), ...lines].join("\n"), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="cartlift-analytics.csv"`,
+      "Content-Disposition": `attachment; filename="upsellboost-analytics.csv"`,
     },
   });
 };

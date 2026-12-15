@@ -54,7 +54,7 @@ const SHAPE = `{
 const VARIABLES = "{{quantity}}, {{price}}, {{full_price}}, {{unit_price}}, {{saved_amount}}, {{saved_percentage}}";
 
 const SYSTEM = [
-  "You design quantity-break and bundle offers for Shopify stores, for an app called CartLift.",
+  "You design quantity-break and bundle offers for Shopify stores, for an app called UpsellBoost.",
   "You reply with a JSON object only — no prose, no code fence — in this shape:",
   SHAPE,
   "Rules:",
@@ -124,7 +124,7 @@ export async function draftFromUrl(url: string): Promise<DealDraft> {
     await ask(
       [
         "This is the text of a product page that shows a quantity offer.",
-        "Work out the tiers it offers and rebuild them as a CartLift deal.",
+        "Work out the tiers it offers and rebuild them as a UpsellBoost deal.",
         "Ignore prices of specific products; keep the discounts and the wording style.",
         "",
         page,
@@ -140,7 +140,7 @@ export async function draftFromImage(image: { media: string; base64: string }): 
     throw new AssistantError("Use a PNG, JPEG, WebP or GIF screenshot.");
   }
   return draftFrom(
-    await ask("This screenshot shows a quantity offer. Rebuild it as a CartLift deal.", [image]),
+    await ask("This screenshot shows a quantity offer. Rebuild it as a UpsellBoost deal.", [image]),
     "Deal from a screenshot",
   );
 }
@@ -218,7 +218,7 @@ export async function fetchPageText(url: string): Promise<string> {
     response = await fetch(target, {
       redirect: "follow",
       signal: AbortSignal.timeout(15000),
-      headers: { "User-Agent": "CartLift/1.0 (+https://apps.shopify.com)", Accept: "text/html" },
+      headers: { "User-Agent": "UpsellBoost/1.0 (+https://apps.shopify.com)", Accept: "text/html" },
     });
   } catch {
     throw new AssistantError("That page could not be loaded. Check the address.");

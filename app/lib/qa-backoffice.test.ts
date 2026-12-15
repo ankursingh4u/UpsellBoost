@@ -83,8 +83,8 @@ vi.mock("@shopify/web-pixels-extension", () => ({
 }));
 
 import { ingestEvents } from "./stats.server";
-import { cartLinesDiscountsGenerateRun, type FnConfig } from "../../extensions/cartlift-discount/src/cart_lines_discounts_generate_run";
-import { DiscountClass } from "../../extensions/cartlift-discount/generated/api";
+import { cartLinesDiscountsGenerateRun, type FnConfig } from "../../extensions/upsellboost-discount/src/cart_lines_discounts_generate_run";
+import { DiscountClass } from "../../extensions/upsellboost-discount/generated/api";
 import { abResult, metrics, emptyTotals, addTotals, zTest } from "../../packages/core/src";
 import { PLANS, annualSaving, planFrom, planById } from "./plans";
 import { planFor } from "./billing.server";
@@ -93,12 +93,12 @@ import { DAILY_MESSAGES, SupportError, sendMessage, CANT_ANSWER } from "./suppor
 import { SUPPORT_KB } from "./support-kb";
 import { aiSettings } from "./ai.server";
 
-const KEY_VARS = ["CARTLIFT_AI_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "CARTLIFT_AI_PROVIDER", "CARTLIFT_AI_MODEL_BIG"];
+const KEY_VARS = ["UPSELLBOOST_AI_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "UPSELLBOOST_AI_PROVIDER", "UPSELLBOOST_AI_MODEL_BIG"];
 let saved: Record<string, string | undefined>;
 beforeEach(() => {
   saved = Object.fromEntries(KEY_VARS.map((v) => [v, process.env[v]]));
   for (const v of KEY_VARS) delete process.env[v];
-  process.env.CARTLIFT_AI_KEY = "sk-test";
+  process.env.UPSELLBOOST_AI_KEY = "sk-test";
   db.dealOrders.clear();
   db.checkouts.clear();
   db.daily.clear();
@@ -198,7 +198,7 @@ describe("Phase 7 — subscriptions (Function)", () => {
 async function runPixel(checkout: unknown, seen: Record<string, string> = {}) {
   vi.resetModules();
   pixel.handler = null;
-  await import("../../extensions/cartlift-pixel/src/index");
+  await import("../../extensions/upsellboost-pixel/src/index");
   const handlers: Record<string, (e: unknown) => unknown> = {};
   const sent: { events: Record<string, unknown>[] }[] = [];
   vi.stubGlobal("fetch", async (_u: string, init: { body: string }) => {
@@ -226,9 +226,9 @@ describe("Phase 8 — analytics", () => {
       order: { id: "gid://shopify/Order/1" },
       currencyCode: "USD",
       lineItems: [
-        pline({ _cartlift: "deal1", _cartlift_arm: "A" }, 3, 20, 48),
+        pline({ _upsellboost: "deal1", _upsellboost_arm: "A" }, 3, 20, 48),
         // A free gift adds revenue 0 and never counts as a unit.
-        pline({ _cartlift_gift: "deal1" }, 1, 5, 0, "gid://shopify/ProductVariant/900"),
+        pline({ _upsellboost_gift: "deal1" }, 1, 5, 0, "gid://shopify/ProductVariant/900"),
       ],
     });
     const order = sent[0].events[0] as { deals: { units: number; revenue: number; added: number }[] };
@@ -369,7 +369,7 @@ describe("Phase 10 — assistant", () => {
   });
 
   test("default Anthropic big model id", () => {
-    delete process.env.CARTLIFT_AI_KEY;
+    delete process.env.UPSELLBOOST_AI_KEY;
     process.env.ANTHROPIC_API_KEY = "k";
     console.info("anthropic defaults:", aiSettings());
     expect(aiSettings()?.provider).toBe("anthropic");

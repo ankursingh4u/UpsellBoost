@@ -147,7 +147,7 @@ export default function Settings() {
             )}
           </s-stack>
           <s-paragraph>
-            {t("With the embed on, CartLift places deals above the add-to-cart button automatically. For a custom position, add the “CartLift deals” block to your product template instead.")}
+            {t("With the embed on, UpsellBoost places deals above the add-to-cart button automatically. For a custom position, add the “UpsellBoost deals” block to your product template instead.")}
           </s-paragraph>
           <s-button-group>
             <s-button href={d.embedUrl} target="_blank" variant="primary">
@@ -203,10 +203,10 @@ export default function Settings() {
         <s-stack gap="base">
           <s-paragraph>
             Last published: {d.publishedAt ? new Date(d.publishedAt).toLocaleString() : "never"}.
-            {d.discountId ? t(" The CartLift automatic discount is installed.") : t(" The CartLift discount is created when you save your first deal.")}
+            {d.discountId ? t(" The UpsellBoost automatic discount is installed.") : t(" The UpsellBoost discount is created when you save your first deal.")}
           </s-paragraph>
           <s-paragraph>
-            Add <code>?cartlift=off</code> {t("to any product URL to view the page without CartLift.")}
+            Add <code>?upsellboost=off</code> {t("to any product URL to view the page without UpsellBoost.")}
           </s-paragraph>
           <div>
             <s-button onClick={() => fetcher.submit({ intent: "republish" }, { method: "post" })}>{t("Republish deals")}</s-button>
@@ -257,7 +257,7 @@ function WidgetText({
     <s-section heading={t("Widget text")}>
       <s-stack gap="base">
         <s-paragraph>
-          {t("The words CartLift adds itself. Leave a field empty to keep the English text.")}
+          {t("The words UpsellBoost adds itself. Leave a field empty to keep the English text.")}
         </s-paragraph>
         <s-stack direction="inline" gap="base" alignItems="end">
           <Select

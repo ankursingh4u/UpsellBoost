@@ -1,5 +1,5 @@
 {
-  "name": "cartlift",
+  "name": "upsellboost",
   "private": true,
   "scripts": {
     "build": "npm run build:widget && react-router build",
@@ -19,7 +19,7 @@
     "graphql-codegen": "graphql-codegen",
     "vite": "vite",
     "typecheck": "react-router typegen && tsc --noEmit",
-    "test": "vitest run && npm --prefix extensions/cartlift-discount test -- --run"
+    "test": "vitest run && npm --prefix extensions/upsellboost-discount test -- --run"
   },
   "type": "module",
   "engines": {

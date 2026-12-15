@@ -1,5 +1,5 @@
 /*
- * CartLift cart watcher — built to extensions/cartlift-widget/assets/cartlift-cart.js
+ * UpsellBoost cart watcher — built to extensions/upsellboost-widget/assets/upsellboost-cart.js
  * by scripts/build-widget.mjs. Edit this source, not the built asset.
  *
  * Keeps the cart tidy and free gifts in step with it. The product widget adds
@@ -7,7 +7,7 @@
  * gift tier in other ways: adding the product twice, changing quantities in the
  * cart, quick-add from a collection page. This script runs on every page (app
  * embed), watches the theme's Ajax cart calls and after each change:
- *  - merges a plain line into the CartLift line of the same variant, like Kaching,
+ *  - merges a plain line into the UpsellBoost line of the same variant, like Kaching,
  *  - adds a missing gift once its bar is reached,
  *  - removes a gift whose bar is no longer reached (it would be charged at
  *    full price otherwise),
@@ -39,11 +39,11 @@ interface CartData {
   template?: string;
 }
 
-const w = window as unknown as { CartLiftCart?: WatcherGlobal; Shopify?: { routes?: { root?: string } } };
+const w = window as unknown as { UpsellBoostCart?: WatcherGlobal; Shopify?: { routes?: { root?: string } } };
 
 // The planning functions are exposed for tests even where the runtime stays off.
-if (!w.CartLiftCart?.loaded) {
-  const API: WatcherGlobal = (w.CartLiftCart = w.CartLiftCart || {});
+if (!w.UpsellBoostCart?.loaded) {
+  const API: WatcherGlobal = (w.UpsellBoostCart = w.UpsellBoostCart || {});
   API.loaded = true;
   API.plan = planGifts;
   API.mergePlan = mergePlan;
@@ -52,7 +52,7 @@ if (!w.CartLiftCart?.loaded) {
 
 function start() {
   const blobs: CartData[] = [];
-  Array.from(document.querySelectorAll("script[data-cartlift-cart]")).forEach((node) => {
+  Array.from(document.querySelectorAll("script[data-upsellboost-cart]")).forEach((node) => {
     try {
       blobs.push(JSON.parse(node.textContent || ""));
     } catch {
@@ -61,7 +61,7 @@ function start() {
   });
   const data = blobs[0];
   if (!data || !data.config || !Array.isArray(data.config.deals) || !data.config.deals.length) return;
-  if (/[?&]cartlift=off\b/.test(window.location.search)) return;
+  if (/[?&]upsellboost=off\b/.test(window.location.search)) return;
   if (typeof window.fetch !== "function" || typeof Promise === "undefined") return;
 
   // Deals limited to markets only apply in their countries.
@@ -100,14 +100,14 @@ function start() {
   // Collection membership: rendered by Liquid for the cart's products and the
   // current product, remembered for the session so Ajax-added products seen
   // on an earlier page are known too.
-  const COLS = "cartlift_cols";
+  const COLS = "upsellboost_cols";
   const cols: Collections = readJson(COLS, {});
   const learn = (pid: string, list: unknown) => {
     if (!pid || pid === "_" || !Array.isArray(list)) return;
     cols[Number(pid)] = list.map(Number);
   };
   blobs.forEach((b) => Object.keys(b.cols || {}).forEach((pid) => learn(pid, b.cols![pid])));
-  Array.from(document.querySelectorAll("script[data-cartlift-data]")).forEach((node) => {
+  Array.from(document.querySelectorAll("script[data-upsellboost-data]")).forEach((node) => {
     try {
       const d = JSON.parse(node.textContent || "");
       if (d.product) learn(String(d.product.id), d.collections || []);
@@ -119,9 +119,9 @@ function start() {
 
   // Gifts in the cart after the last pass, gifts the shopper removed, and gifts
   // that failed to add (sold out, unpublished) — so nothing loops.
-  const LAST = "cartlift_gifts_last";
-  const DISMISSED = "cartlift_gifts_dismissed";
-  const FAILED = "cartlift_gifts_failed";
+  const LAST = "upsellboost_gifts_last";
+  const DISMISSED = "upsellboost_gifts_dismissed";
+  const FAILED = "upsellboost_gifts_failed";
 
   type Flags = Record<string, boolean>;
   type CartState = { token?: string | null; keys?: Flags };
@@ -203,13 +203,13 @@ function start() {
             changed = true;
             kept[add.key] = true;
             document.dispatchEvent(
-              new CustomEvent("cartlift:gift-added", { detail: { dealId: add.properties._cartlift_gift, variantId: add.id } }),
+              new CustomEvent("upsellboost:gift-added", { detail: { dealId: add.properties._upsellboost_gift, variantId: add.id } }),
             );
           },
           (err: Error) => {
             failed[add.key] = true;
             writeJson(FAILED, failed);
-            console.warn("[CartLift] Free gift could not be added:", err && err.message);
+            console.warn("[UpsellBoost] Free gift could not be added:", err && err.message);
           },
         ),
       );
@@ -231,7 +231,7 @@ function start() {
     try {
       if (typeof publish === "function" && typeof PUB_SUB_EVENTS !== "undefined" && PUB_SUB_EVENTS?.cartUpdate) {
         const topic = PUB_SUB_EVENTS.cartUpdate;
-        return (cart) => publish(topic, { source: "cartlift", cartData: cart });
+        return (cart) => publish(topic, { source: "upsellboost", cartData: cart });
       }
     } catch {
       // Not a Dawn-style theme.
@@ -254,11 +254,11 @@ function start() {
   }
 
   function refreshTheme(cart: AjaxCart) {
-    document.dispatchEvent(new CustomEvent("cartlift:cart-updated", { detail: cart }));
+    document.dispatchEvent(new CustomEvent("upsellboost:cart-updated", { detail: cart }));
 
     // A theme or cart-drawer app can take over the refresh in one line:
-    //   window.CartLift = { ...window.CartLift, onCartUpdated: cart => myDrawer.reload() }
-    const hook = (window as unknown as { CartLift?: { onCartUpdated?: (cart: AjaxCart) => void } }).CartLift?.onCartUpdated;
+    //   window.UpsellBoost = { ...window.UpsellBoost, onCartUpdated: cart => myDrawer.reload() }
+    const hook = (window as unknown as { UpsellBoost?: { onCartUpdated?: (cart: AjaxCart) => void } }).UpsellBoost?.onCartUpdated;
     if (typeof hook === "function") {
       try {
         hook(cart);
@@ -272,9 +272,9 @@ function start() {
     // The cart page shows lines and totals; reload it so both are right.
     if (/^cart/.test(data.template || "") || /\/cart\/?$/.test(window.location.pathname)) {
       const now = Date.now();
-      const lastReload = Number(readJson<{ t?: number }>("cartlift_reload", { t: 0 }).t) || 0;
+      const lastReload = Number(readJson<{ t?: number }>("upsellboost_reload", { t: 0 }).t) || 0;
       if (now - lastReload > 5000) {
-        writeJson("cartlift_reload", { t: now });
+        writeJson("upsellboost_reload", { t: now });
         window.location.reload();
         return;
       }
@@ -323,7 +323,7 @@ function start() {
         if (changed) return readCart().then(refreshTheme);
       })
       .catch((err: Error) => {
-        console.warn("[CartLift]", err && err.message);
+        console.warn("[UpsellBoost]", err && err.message);
       })
       .then(() => {
         running = false;
@@ -353,15 +353,15 @@ function start() {
   };
 
   if (window.XMLHttpRequest) {
-    type TrackedXhr = XMLHttpRequest & { _cartliftUrl?: string };
+    type TrackedXhr = XMLHttpRequest & { _upsellboostUrl?: string };
     const open = XMLHttpRequest.prototype.open;
     const send = XMLHttpRequest.prototype.send;
     XMLHttpRequest.prototype.open = function (this: TrackedXhr, ...args: unknown[]) {
-      this._cartliftUrl = String(args[1]);
+      this._upsellboostUrl = String(args[1]);
       return (open as (...a: unknown[]) => void).apply(this, args);
     } as typeof open;
     XMLHttpRequest.prototype.send = function (this: TrackedXhr, ...args: unknown[]) {
-      if (MUTATION.test(this._cartliftUrl || "")) {
+      if (MUTATION.test(this._upsellboostUrl || "")) {
         this.addEventListener("load", function (this: XMLHttpRequest) {
           if (this.status >= 200 && this.status < 300) schedule();
         });

@@ -5,12 +5,12 @@ import { TranslateError, translateTexts } from "./translate.server";
 
 /** Every AI variable, cleared between tests so one can't leak into the next. */
 const VARS = [
-  "CARTLIFT_AI_PROVIDER",
-  "CARTLIFT_AI_BASE_URL",
-  "CARTLIFT_AI_KEY",
-  "CARTLIFT_AI_MODEL",
-  "CARTLIFT_AI_MODEL_BIG",
-  "CARTLIFT_TRANSLATE_MODEL",
+  "UPSELLBOOST_AI_PROVIDER",
+  "UPSELLBOOST_AI_BASE_URL",
+  "UPSELLBOOST_AI_KEY",
+  "UPSELLBOOST_AI_MODEL",
+  "UPSELLBOOST_AI_MODEL_BIG",
+  "UPSELLBOOST_TRANSLATE_MODEL",
   "OPENAI_API_KEY",
   "ANTHROPIC_API_KEY",
 ];
@@ -62,9 +62,9 @@ describe("which AI service the server talks to", () => {
   });
 
   test("any OpenAI-compatible service can be pointed at, with its own models", () => {
-    process.env.CARTLIFT_AI_KEY = "k";
-    process.env.CARTLIFT_AI_BASE_URL = "https://openrouter.ai/api/v1/";
-    process.env.CARTLIFT_AI_MODEL = "mistral-small";
+    process.env.UPSELLBOOST_AI_KEY = "k";
+    process.env.UPSELLBOOST_AI_BASE_URL = "https://openrouter.ai/api/v1/";
+    process.env.UPSELLBOOST_AI_MODEL = "mistral-small";
     const settings = aiSettings()!;
     // The trailing slash would double up in the request URL.
     expect(settings.baseUrl).toBe("https://openrouter.ai/api/v1");
@@ -74,8 +74,8 @@ describe("which AI service the server talks to", () => {
 
 describe("asking for JSON", () => {
   test("an OpenAI-compatible request carries the key, the model and the JSON instruction", async () => {
-    process.env.CARTLIFT_AI_KEY = "sk-test";
-    process.env.CARTLIFT_AI_MODEL_BIG = "big-model";
+    process.env.UPSELLBOOST_AI_KEY = "sk-test";
+    process.env.UPSELLBOOST_AI_MODEL_BIG = "big-model";
     const calls = stubFetch(openAiSays('{"ok": true}'));
 
     expect(await askJson({ system: "sys", user: "usr", size: "big", maxTokens: 100 })).toEqual({ ok: true });
@@ -103,7 +103,7 @@ describe("asking for JSON", () => {
   });
 
   test("failures become sentences a merchant can act on", async () => {
-    process.env.CARTLIFT_AI_KEY = "sk-test";
+    process.env.UPSELLBOOST_AI_KEY = "sk-test";
 
     stubFetch({ error: { message: "bad key" } }, { status: 401 });
     await expect(askJson({ system: "s", user: "u" })).rejects.toThrow(/key was rejected/i);
@@ -119,7 +119,7 @@ describe("asking for JSON", () => {
   });
 
   test("a key is never part of the message a merchant sees", async () => {
-    process.env.CARTLIFT_AI_KEY = "sk-secret-value";
+    process.env.UPSELLBOOST_AI_KEY = "sk-secret-value";
     stubFetch({ error: { message: "Incorrect API key provided: sk-secret-value" } }, { status: 401 });
     await expect(askJson({ system: "s", user: "u" })).rejects.toThrow(
       expect.objectContaining({ message: expect.not.stringContaining("sk-secret-value") }) as Error,
@@ -135,7 +135,7 @@ describe("asking for JSON", () => {
 
 describe("auto-translate", () => {
   test("asks for the texts and keeps what came back", async () => {
-    process.env.CARTLIFT_AI_KEY = "sk-test";
+    process.env.UPSELLBOOST_AI_KEY = "sk-test";
     const calls = stubFetch(openAiSays('{"buy": "Kaufe {{quantity}}", "save": "Du sparst {{saved_amount}}"}'));
 
     const out = await translateTexts({ buy: "Buy {{quantity}}", save: "You save {{saved_amount}}" }, "German (de)");
@@ -144,7 +144,7 @@ describe("auto-translate", () => {
   });
 
   test("a translation that mangled a variable keeps the English text", async () => {
-    process.env.CARTLIFT_AI_KEY = "sk-test";
+    process.env.UPSELLBOOST_AI_KEY = "sk-test";
     stubFetch(openAiSays('{"save": "Du sparst {{betrag}}", "buy": "Kaufe {{quantity}}"}'));
 
     const out = await translateTexts({ save: "You save {{saved_amount}}", buy: "Buy {{quantity}}" }, "German (de)");
@@ -153,14 +153,14 @@ describe("auto-translate", () => {
   });
 
   test("nothing to translate: no request is made at all", async () => {
-    process.env.CARTLIFT_AI_KEY = "sk-test";
+    process.env.UPSELLBOOST_AI_KEY = "sk-test";
     const calls = stubFetch(openAiSays("{}"));
     expect(await translateTexts({ blank: "  ", empty: "" }, "German (de)")).toEqual({});
     expect(calls).toHaveLength(0);
   });
 
   test("a service failure reaches the merchant as a translation failure", async () => {
-    process.env.CARTLIFT_AI_KEY = "sk-test";
+    process.env.UPSELLBOOST_AI_KEY = "sk-test";
     stubFetch({ error: { message: "nope" } }, { status: 429 });
     await expect(translateTexts({ a: "A" }, "German (de)")).rejects.toThrow(TranslateError);
   });

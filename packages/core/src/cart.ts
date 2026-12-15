@@ -3,7 +3,7 @@ import { bundleSets, dealMatches } from "./bundles";
 
 /**
  * Cart planning for the storefront cart watcher. Mirrors the Discount
- * Function's counting (extensions/cartlift-discount), so what the watcher puts
+ * Function's counting (extensions/upsellboost-discount), so what the watcher puts
  * in the cart is what checkout makes free.
  */
 
@@ -42,7 +42,7 @@ export interface GiftDeal extends Targeted<number> {
   /** Mix & match pool: products that also count toward the tiers. */
   mm?: Targeted<number> | null;
   bars: GiftBar[];
-  /** Running A/B test: each arm's bars (lines carry `_cartlift_arm`). */
+  /** Running A/B test: each arm's bars (lines carry `_upsellboost_arm`). */
   arms?: Record<string, GiftBar[]>;
   /** Countries of the deal's markets (missing = everywhere). */
   ctry?: string[];
@@ -66,7 +66,7 @@ export interface GiftAdd {
   key: string;
   id: number;
   quantity: number;
-  properties: { _cartlift_gift: string };
+  properties: { _upsellboost_gift: string };
 }
 
 export interface GiftPlan {
@@ -106,7 +106,7 @@ export function planGifts(
   // Complete-the-bundle bars: the sets among the lines tagged for each.
   const bundleLines = new Map<string, AjaxLine[]>();
   for (const line of items) {
-    const tag = line.properties?._cartlift_bundle;
+    const tag = line.properties?._upsellboost_bundle;
     if (tag) bundleLines.set(tag, [...(bundleLines.get(tag) ?? []), line]);
   }
   const reachedBundles: { deal: GiftDeal; bar: GiftBar }[] = [];
@@ -128,10 +128,10 @@ export function planGifts(
   const groups = new Map<string, { deal: GiftDeal; units: number; bar: string | null; arm: string }>();
   for (const line of items) {
     const props = line.properties ?? {};
-    if (props._cartlift_gift || props._cartlift_upsell || props._cartlift_bundle) continue;
+    if (props._upsellboost_gift || props._upsellboost_upsell || props._upsellboost_bundle) continue;
 
     let deal: GiftDeal | null = null;
-    const tagged = props._cartlift ? byId.get(props._cartlift) : undefined;
+    const tagged = props._upsellboost ? byId.get(props._upsellboost) : undefined;
     if (tagged) {
       const ok = eligible(tagged, line);
       if (ok === null) return null;
@@ -156,8 +156,8 @@ export function planGifts(
       groups.set(key, group);
     }
     group.units += Number(line.quantity) || 0;
-    if (props._cartlift_bar && !group.bar) group.bar = props._cartlift_bar;
-    if (props._cartlift_arm && group.arm === "A") group.arm = props._cartlift_arm;
+    if (props._upsellboost_bar && !group.bar) group.bar = props._upsellboost_bar;
+    if (props._upsellboost_arm && group.arm === "A") group.arm = props._upsellboost_arm;
   }
 
   // 2. Gifts the reached bars unlock: one unit per (deal, gift variant).
@@ -174,7 +174,7 @@ export function planGifts(
   // 3. Compare with the gift lines in the cart.
   const have = new Map<string, AjaxLine[]>();
   for (const line of items) {
-    const dealId = line.properties?._cartlift_gift;
+    const dealId = line.properties?._upsellboost_gift;
     if (!dealId) continue;
     const k = giftKey(dealId, line.variant_id);
     have.set(k, [...(have.get(k) ?? []), line]);
@@ -193,7 +193,7 @@ export function planGifts(
   const adds: GiftAdd[] = [];
   for (const k of Object.keys(want)) {
     if (have.has(k) || skip[k]) continue;
-    adds.push({ key: k, id: want[k].variant, quantity: 1, properties: { _cartlift_gift: want[k].deal } });
+    adds.push({ key: k, id: want[k].variant, quantity: 1, properties: { _upsellboost_gift: want[k].deal } });
   }
 
   return { want, present, updates, adds };
@@ -201,7 +201,7 @@ export function planGifts(
 
 /**
  * Plain lines (no properties, no selling plan) whose variant also has a
- * CartLift-tagged line: their quantity moves onto the tagged line. Checkout
+ * UpsellBoost-tagged line: their quantity moves onto the tagged line. Checkout
  * prices the same either way; the cart just shows one line, like Kaching.
  *
  * @returns line key → new quantity for /cart/update.js (empty = nothing to do)
@@ -216,7 +216,7 @@ export function mergePlan(cart: AjaxCart): Record<string, number> {
       entry = { tagged: null, plain: [] };
       byVariant.set(line.variant_id, entry);
     }
-    if (props._cartlift && !props._cartlift_gift && !props._cartlift_upsell) {
+    if (props._upsellboost && !props._upsellboost_gift && !props._upsellboost_upsell) {
       entry.tagged ??= line;
     } else if (!Object.keys(props).length) {
       entry.plain.push(line);

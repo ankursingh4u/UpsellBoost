@@ -1,30 +1,30 @@
-# CartLift for headless storefronts
+# UpsellBoost for headless storefronts
 
 A headless storefront renders its own product page, so it can't use the theme
-widget. It can still show CartLift deals and get the same checkout discounts,
+widget. It can still show UpsellBoost deals and get the same checkout discounts,
 because the discount Function keys off **cart line attributes**, not off the
 widget:
 
 | Attribute | On which line |
 |---|---|
-| `_cartlift` | the product the deal applies to |
-| `_cartlift_arm` | the A/B variant the visitor is in (`A` when no test runs) |
-| `_cartlift_bar` | only when two bars share a quantity |
-| `_cartlift_gift` | a free gift a tier unlocked |
-| `_cartlift_bundle` / `_cartlift_main` | the items of a "complete the bundle" bar |
+| `_upsellboost` | the product the deal applies to |
+| `_upsellboost_arm` | the A/B variant the visitor is in (`A` when no test runs) |
+| `_upsellboost_bar` | only when two bars share a quantity |
+| `_upsellboost_gift` | a free gift a tier unlocked |
+| `_upsellboost_bundle` / `_upsellboost_main` | the items of a "complete the bundle" bar |
 
 `linesFor()` produces exactly those lines. Get them wrong and checkout simply
 won't discount the order — so prefer this module over hand-writing attributes.
 
 ## Reading the config
 
-The deals are published on the app installation as the `cartlift/deals` app-data
+The deals are published on the app installation as the `upsellboost/deals` app-data
 metafield, readable from the Storefront API:
 
 ```graphql
-query CartLiftConfig {
+query UpsellBoostConfig {
   shop { id }
-  metafield: shop { metafield(namespace: "cartlift", key: "deals") { value } }
+  metafield: shop { metafield(namespace: "upsellboost", key: "deals") { value } }
 }
 ```
 
@@ -35,7 +35,7 @@ query CartLiftConfig {
 ## Using it
 
 ```ts
-import { dealFor, initialBar, barPrice, linesFor } from "cartlift/headless";
+import { dealFor, initialBar, barPrice, linesFor } from "upsellboost/headless";
 
 const config = JSON.parse(metafield.value);
 const deal = dealFor(config, { id: productId, collectionIds }, { country: "DE" });
@@ -47,7 +47,7 @@ if (deal) {
 }
 ```
 
-`src/react.tsx` has an optional `<CartLiftBars>` component that renders the bars
+`src/react.tsx` has an optional `<UpsellBoostBars>` component that renders the bars
 with the same `cl-*` class names the theme widget uses, so the widget's
 stylesheet can be reused as-is. Rendering them yourself is equally fine —
 everything it uses is exported from `src/index.ts`.

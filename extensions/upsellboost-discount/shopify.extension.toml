@@ -2,7 +2,7 @@ api_version = "2026-07"
 
 [[extensions]]
 name = "t:name"
-handle = "cartlift-discount"
+handle = "upsellboost-discount"
 type = "function"
 uid = "fb1097ef-7e7f-8f27-40c7-c2b4bd486683c2f04776"
 description = "t:description"
@@ -18,5 +18,5 @@ description = "t:description"
 
   # The config metafield's `collectionIds` key feeds $collectionIds in the input query.
   [extensions.input.variables]
-  namespace = "$app:cartlift"
+  namespace = "$app:upsellboost"
   key = "config"

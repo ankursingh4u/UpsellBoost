@@ -95,7 +95,7 @@ export const loader = async ({ request, params }: LoaderFunctionArgs) => {
     const data = await gql<{ markets: { nodes: { id: string; name: string; status: string }[] } }>(
       admin,
       `#graphql
-        query cartliftMarketList { markets(first: 50) { nodes { id name status } } }`,
+        query upsellboostMarketList { markets(first: 50) { nodes { id name status } } }`,
     );
     markets = data.markets.nodes.filter((m) => m.status === "ACTIVE").map((m) => ({ id: m.id, name: m.name }));
   } catch (error) {
@@ -864,7 +864,7 @@ function DealEditor({ data }: { data: LoaderData }) {
             </s-button>
             {previewProduct ? <s-button variant="tertiary" onClick={() => setPreviewProduct(null)}>Use a sample</s-button> : null}
           </s-button-group>
-          <s-paragraph color="subdued">Checkout applies the same prices automatically through the CartLift discount.</s-paragraph>
+          <s-paragraph color="subdued">Checkout applies the same prices automatically through the UpsellBoost discount.</s-paragraph>
         </s-stack>
       </s-section>
     </s-page>

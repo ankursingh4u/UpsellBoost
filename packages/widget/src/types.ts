@@ -257,7 +257,7 @@ export const DEFAULT_STRINGS: SfStrings = {
   addError: "Could not add to cart",
 };
 
-/** One language's texts, published as `cartlift/i18n_<locale>`. */
+/** One language's texts, published as `upsellboost/i18n_<locale>`. */
 export interface SfI18n {
   strings?: Partial<SfStrings>;
   deals?: Record<string, SfDealTranslation>;
@@ -274,7 +274,7 @@ export interface SfDealTranslation {
   upsells?: Record<string, string>;
 }
 
-/** One `script[data-cartlift-data]` block (snippets/cartlift-data.liquid). */
+/** One `script[data-upsellboost-data]` block (snippets/upsellboost-data.liquid). */
 export interface SfData {
   config: SfConfig;
   product: SfProduct;

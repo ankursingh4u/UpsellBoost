@@ -16,7 +16,7 @@ export async function ensureWebPixel(admin: AdminGraphql, domain: string) {
     const existing = await gql<{ webPixel: { id: string } | null }>(
       admin,
       `#graphql
-        query cartliftWebPixel { webPixel { id } }`,
+        query upsellboostWebPixel { webPixel { id } }`,
     ).catch(() => ({ webPixel: null }));
 
     let id = existing.webPixel?.id ?? null;
@@ -24,7 +24,7 @@ export async function ensureWebPixel(admin: AdminGraphql, domain: string) {
       await gql(
         admin,
         `#graphql
-          mutation cartliftUpdatePixel($id: ID!, $webPixel: WebPixelInput!) {
+          mutation upsellboostUpdatePixel($id: ID!, $webPixel: WebPixelInput!) {
             webPixelUpdate(id: $id, webPixel: $webPixel) { userErrors { message } }
           }`,
         { id, webPixel: { settings } },
@@ -35,7 +35,7 @@ export async function ensureWebPixel(admin: AdminGraphql, domain: string) {
       }>(
         admin,
         `#graphql
-          mutation cartliftCreatePixel($webPixel: WebPixelInput!) {
+          mutation upsellboostCreatePixel($webPixel: WebPixelInput!) {
             webPixelCreate(webPixel: $webPixel) { webPixel { id } userErrors { message } }
           }`,
         { webPixel: { settings } },

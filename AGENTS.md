@@ -8,8 +8,8 @@ Use the [Shopify AI Toolkit](https://shopify.dev/docs/apps/build/ai-toolkit) for
 Support answers merchants from `app/lib/support-kb.ts`. Change it in the same
 commit as any behaviour, price or limit it describes.
 
-CartLift's AI features (auto-translate, the deal assistant) go through
-`app/lib/ai.server.ts`, which talks to whichever service `CARTLIFT_AI_PROVIDER`
+UpsellBoost's AI features (auto-translate, the deal assistant) go through
+`app/lib/ai.server.ts`, which talks to whichever service `UPSELLBOOST_AI_PROVIDER`
 names — an OpenAI-compatible endpoint (the default) or Anthropic. Add new AI
 calls there rather than reaching for a provider SDK, so the app stays portable
 and every failure reaches merchants as a sentence rather than a stack trace.

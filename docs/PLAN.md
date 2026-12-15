@@ -1,6 +1,6 @@
-# CartLift — build plan
+# UpsellBoost — build plan
 
-CartLift is a feature-by-feature rebuild of Kaching Bundles (quantity breaks,
+UpsellBoost is a feature-by-feature rebuild of Kaching Bundles (quantity breaks,
 BOGO, gifts and upsells on the product page). See `RESEARCH.md` for the
 functional spec it is modelled on.
 
@@ -10,28 +10,28 @@ functional spec it is modelled on.
 |---|---|---|
 | Admin app | `app/` (React Router + Polaris web components) | Deal CRUD, styling, analytics, settings |
 | Database | Postgres via Prisma (`prisma/schema.prisma`) | Shops, deals, daily stats, attributed orders |
-| Discount Function | `extensions/cartlift-discount` | Automatic product discount; prices the cart from the deal config |
-| Theme extension | `extensions/cartlift-widget` | App embed (auto-inject) + app block; renders the bars and adds to cart |
-| Web pixel | `extensions/cartlift-pixel` | Attributes completed checkouts to deals without `read_orders` |
+| Discount Function | `extensions/upsellboost-discount` | Automatic product discount; prices the cart from the deal config |
+| Theme extension | `extensions/upsellboost-widget` | App embed (auto-inject) + app block; renders the bars and adds to cart |
+| Web pixel | `extensions/upsellboost-pixel` | Attributes completed checkouts to deals without `read_orders` |
 
 ### Data flow
 
 1. Merchant saves a deal → `syncShop()` (app/lib/sync.server.ts) publishes two
    JSON documents:
-   * **Function config** → metafield `$app:cartlift/config` on CartLift's single
+   * **Function config** → metafield `$app:upsellboost/config` on UpsellBoost's single
      automatic app discount (created on first sync). Compact: targeting + bars.
-   * **Storefront config** → app-data metafield `cartlift/deals` on the
-     AppInstallation, read by Liquid as `app.metafields.cartlift.deals`.
+   * **Storefront config** → app-data metafield `upsellboost/deals` on the
+     AppInstallation, read by Liquid as `app.metafields.upsellboost.deals`.
      No network call is needed to render the widget.
-   * **Gift config** → app-data metafield `cartlift/gifts`: the targeting and
+   * **Gift config** → app-data metafield `upsellboost/gifts`: the targeting and
      bar quantities the cart watcher needs, inlined on every page.
 2. Shopper picks a bar → the widget sets the form quantity and adds line
-   properties `_cartlift` (deal id) and `_cartlift_arm` (A/B arm) → theme adds
+   properties `_upsellboost` (deal id) and `_upsellboost_arm` (A/B arm) → theme adds
    to cart as usual (cart drawer behaviour stays the theme's).
 3. The Discount Function counts units per (deal, product) — or per deal for
    "count across products" deals — from *any* line of an eligible product, picks
    the highest reached bar, and emits product discounts.
-4. The cart watcher (`cartlift-cart.js`, every page via the app embed) sees
+4. The cart watcher (`upsellboost-cart.js`, every page via the app embed) sees
    each Ajax cart change, works out the reached bars with the Function's
    rules, and adds, removes or trims gift lines to match — so gifts follow the
    cart however it got there (repeat adds, cart quantity edits, quick-add).

@@ -3,13 +3,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { DAILY_MESSAGES, SupportError, answerQuestion, messagesToday, supportAiReady } from "./support.server";
 import { SUPPORT_KB } from "./support-kb";
 
-const KEY_VARS = ["CARTLIFT_AI_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "CARTLIFT_AI_PROVIDER"];
+const KEY_VARS = ["UPSELLBOOST_AI_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "UPSELLBOOST_AI_PROVIDER"];
 let saved: Record<string, string | undefined>;
 
 beforeEach(() => {
   saved = Object.fromEntries(KEY_VARS.map((v) => [v, process.env[v]]));
   for (const v of KEY_VARS) delete process.env[v];
-  process.env.CARTLIFT_AI_KEY = "sk-test";
+  process.env.UPSELLBOOST_AI_KEY = "sk-test";
 });
 
 afterEach(() => {
@@ -50,7 +50,7 @@ describe("what support is told", () => {
 
     expect(answer).toEqual({ reply: "Turn on the app embed in Settings → Theme setup.", human: false });
     const sent = JSON.stringify(calls[0].body);
-    // The model is given CartLift's own documentation…
+    // The model is given UpsellBoost's own documentation…
     expect(sent).toContain("Why a deal might not show");
     // …and the facts that usually answer the question.
     expect(sent).toContain("app embed off");
@@ -112,14 +112,14 @@ describe("limits and configuration", () => {
 
   test("support knows whether it can answer by itself", () => {
     expect(supportAiReady()).toBe(true);
-    delete process.env.CARTLIFT_AI_KEY;
+    delete process.env.UPSELLBOOST_AI_KEY;
     expect(supportAiReady()).toBe(false);
   });
 });
 
 describe("the knowledge base", () => {
   test("says the things merchants actually ask about", () => {
-    for (const topic of ["app embed", "Draft or Paused", "?cartlift=off", "added revenue", "no free trial"]) {
+    for (const topic of ["app embed", "Draft or Paused", "?upsellboost=off", "added revenue", "no free trial"]) {
       expect(SUPPORT_KB, topic).toContain(topic);
     }
   });

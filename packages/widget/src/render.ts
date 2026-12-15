@@ -74,7 +74,7 @@ export function sanitizeHtml(html: string): string {
 function scopedCss(dealId: string, css: string | undefined): string {
   if (!css || !css.trim()) return "";
   const body = css.replace(/<\/style/gi, "<\\/style");
-  return '<style data-cartlift-css="' + esc(dealId) + '">.cl-block[data-deal="' + esc(dealId).replace(/"/g, "") + '"]{' + body + "}</style>";
+  return '<style data-upsellboost-css="' + esc(dealId) + '">.cl-block[data-deal="' + esc(dealId).replace(/"/g, "") + '"]{' + body + "}</style>";
 }
 
 /** "You're saving $X": the selected bar's saving, plus gifts and ticked upsells. */

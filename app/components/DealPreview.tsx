@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import widgetCss from "../../extensions/cartlift-widget/assets/cartlift.css?url";
-import widgetJs from "../../extensions/cartlift-widget/assets/cartlift.js?url";
+import widgetCss from "../../extensions/upsellboost-widget/assets/upsellboost.css?url";
+import widgetJs from "../../extensions/upsellboost-widget/assets/upsellboost.js?url";
 import { useT } from "../lib/admin-i18n";
 
 /**
- * Live preview that runs the real storefront renderer (cartlift.js), so what
+ * Live preview that runs the real storefront renderer (upsellboost.js), so what
  * the merchant sees here is exactly what shoppers get.
  */
 
@@ -17,7 +17,7 @@ interface PreviewCtx {
 
 declare global {
   interface Window {
-    CartLift?: {
+    UpsellBoost?: {
       preview?: (el: HTMLElement, deal: PreviewDeal, ctx: PreviewCtx) => (deal: PreviewDeal, ctx?: PreviewCtx) => void;
     };
   }
@@ -26,7 +26,7 @@ declare global {
 let loader: Promise<void> | null = null;
 function loadWidget() {
   if (typeof window === "undefined") return Promise.resolve();
-  if (window.CartLift?.preview) return Promise.resolve();
+  if (window.UpsellBoost?.preview) return Promise.resolve();
   loader ??= new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = widgetJs;
@@ -56,8 +56,8 @@ export function DealPreview({ deal, ctx }: { deal: PreviewDeal; ctx: PreviewCtx 
   }, []);
 
   useEffect(() => {
-    if (!ready || !el.current || !window.CartLift?.preview) return;
-    if (!update.current) update.current = window.CartLift.preview(el.current, deal, ctx);
+    if (!ready || !el.current || !window.UpsellBoost?.preview) return;
+    if (!update.current) update.current = window.UpsellBoost.preview(el.current, deal, ctx);
     else update.current(deal, ctx);
   }, [ready, deal, ctx]);
 
@@ -65,7 +65,7 @@ export function DealPreview({ deal, ctx }: { deal: PreviewDeal; ctx: PreviewCtx 
     <>
       <link rel="stylesheet" href={widgetCss} />
       {!ready ? <s-spinner accessibilityLabel={t("Loading preview")} /> : null}
-      {/* Owned by cartlift.js — React must never render children in here. */}
+      {/* Owned by upsellboost.js — React must never render children in here. */}
       <div ref={el} style={{ minHeight: ready ? 120 : 0 }} />
     </>
   );

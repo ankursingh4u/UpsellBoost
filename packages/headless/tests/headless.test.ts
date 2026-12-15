@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { barPrice, dealFor, initialBar, linesFor, plansFor, type CartLiftConfig, type CartLiftDeal } from "../src";
+import { barPrice, dealFor, initialBar, linesFor, plansFor, type UpsellBoostConfig, type UpsellBoostDeal } from "../src";
 
 /**
  * A headless storefront builds its own cart, so the only thing keeping it in
@@ -8,7 +8,7 @@ import { barPrice, dealFor, initialBar, linesFor, plansFor, type CartLiftConfig,
  * that the prices shown match the shared pricing rules.
  */
 
-const bar = (o: Partial<CartLiftDeal["bars"][number]> = {}) => ({
+const bar = (o: Partial<UpsellBoostDeal["bars"][number]> = {}) => ({
   id: "b1",
   kind: "qty" as const,
   qty: 1,
@@ -22,7 +22,7 @@ const bar = (o: Partial<CartLiftDeal["bars"][number]> = {}) => ({
   ...o,
 });
 
-const deal = (o: Partial<CartLiftDeal> = {}): CartLiftDeal => ({
+const deal = (o: Partial<UpsellBoostDeal> = {}): UpsellBoostDeal => ({
   id: "d1",
   name: "Bundle & save",
   tt: "ALL",
@@ -34,7 +34,7 @@ const deal = (o: Partial<CartLiftDeal> = {}): CartLiftDeal => ({
   ...o,
 });
 
-const config = (deals: CartLiftDeal[]): CartLiftConfig => ({ v: 1, deals });
+const config = (deals: UpsellBoostDeal[]): UpsellBoostConfig => ({ v: 1, deals });
 
 describe("picking a deal", () => {
   test("targeting, schedule and market all have to match", () => {
@@ -98,8 +98,8 @@ describe("the cart lines checkout has to recognise", () => {
         merchandiseId: "gid://shopify/ProductVariant/11",
         quantity: 2,
         attributes: [
-          { key: "_cartlift", value: "d1" },
-          { key: "_cartlift_arm", value: "A" },
+          { key: "_upsellboost", value: "d1" },
+          { key: "_upsellboost_arm", value: "A" },
         ],
       },
     ]);
@@ -108,7 +108,7 @@ describe("the cart lines checkout has to recognise", () => {
   test("two bars of the same size: the bar is named, or checkout can't tell them apart", () => {
     const d = deal({ bars: [bar({ id: "plain", qty: 2 }), bar({ id: "gifted", qty: 2 })] });
     const attributes = linesFor(d, d.bars[1], { variantId: 11 })[0].attributes;
-    expect(attributes).toContainEqual({ key: "_cartlift_bar", value: "gifted" });
+    expect(attributes).toContainEqual({ key: "_upsellboost_bar", value: "gifted" });
   });
 
   test("a variant per unit becomes one line per variant", () => {
@@ -127,7 +127,7 @@ describe("the cart lines checkout has to recognise", () => {
     expect(lines[1]).toEqual({
       merchandiseId: "gid://shopify/ProductVariant/91",
       quantity: 1,
-      attributes: [{ key: "_cartlift_gift", value: "d1" }],
+      attributes: [{ key: "_upsellboost_gift", value: "d1" }],
     });
     expect(lines[1].sellingPlanId).toBeUndefined();
   });
@@ -147,9 +147,9 @@ describe("the cart lines checkout has to recognise", () => {
     });
     const lines = linesFor(d, d.bars[0], { variantId: 11, arm: "B" });
     expect(lines[0].attributes).toEqual([
-      { key: "_cartlift_bundle", value: "d1:set" },
-      { key: "_cartlift_arm", value: "B" },
-      { key: "_cartlift_main", value: "1" },
+      { key: "_upsellboost_bundle", value: "d1:set" },
+      { key: "_upsellboost_arm", value: "B" },
+      { key: "_upsellboost_main", value: "1" },
     ]);
     expect(lines[1]).toMatchObject({ merchandiseId: "gid://shopify/ProductVariant/99", quantity: 2 });
   });

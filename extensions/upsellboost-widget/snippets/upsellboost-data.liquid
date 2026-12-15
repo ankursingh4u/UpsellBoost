@@ -1,16 +1,16 @@
 {%- comment -%}
   Everything the widget needs, inlined so rendering needs no network call.
-  `app.metafields.cartlift.deals` is published by the app (app/lib/sync.server.ts).
+  `app.metafields.upsellboost.deals` is published by the app (app/lib/sync.server.ts).
   `options` carries the option-value swatches (colour / image) for swatch pickers;
   `mf` the product metafields that deals use as text variables.
 {%- endcomment -%}
-{%- assign cl_config = app.metafields.cartlift.deals.value -%}
+{%- assign cl_config = app.metafields.upsellboost.deals.value -%}
 {%- comment -%} Texts for this page's language, if the merchant translated them. {%- endcomment -%}
 {%- assign cl_locale = request.locale.iso_code | downcase | replace: '-', '_' -%}
 {%- assign cl_i18n_key = 'i18n_' | append: cl_locale -%}
-{%- assign cl_i18n = app.metafields.cartlift[cl_i18n_key].value -%}
+{%- assign cl_i18n = app.metafields.upsellboost[cl_i18n_key].value -%}
 {%- if cl_config and product -%}
-<script type="application/json" data-cartlift-data="{{ product.id }}">
+<script type="application/json" data-upsellboost-data="{{ product.id }}">
   {
     "config": {{ cl_config | json }},
     "product": {{ product | json }},
@@ -64,6 +64,6 @@
     "placement": {{ placement | json }}
   }
 </script>
-{{ 'cartlift.css' | asset_url | stylesheet_tag }}
-<script src="{{ 'cartlift.js' | asset_url }}" defer></script>
+{{ 'upsellboost.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'upsellboost.js' | asset_url }}" defer></script>
 {%- endif -%}

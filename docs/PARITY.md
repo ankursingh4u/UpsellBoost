@@ -1,4 +1,4 @@
-# CartLift ↔ Kaching Bundles — parity audit & roadmap
+# UpsellBoost ↔ Kaching Bundles — parity audit & roadmap
 
 Audited 2026-09-22 against the live listing (https://apps.shopify.com/bundle-deals),
 the Kaching help center (https://support.kachingappz.com, Bundles collection) and
@@ -21,7 +21,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 ## 1. Feature comparison
 
 ### 1.1 Deal templates & discount types
-| Kaching | CartLift | Notes |
+| Kaching | UpsellBoost | Notes |
 |---|---|---|
 | Quantity breaks, same product | ✅ | |
 | Buy X get Y — Y free / % / amount / fixed price, Y shows $0 | ✅ | |
@@ -36,7 +36,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 | Additional % on top of BXGY ("Buy 3 get 4 + 10%") | ✅ | |
 
 ### 1.2 Bar settings
-| Kaching | CartLift |
+| Kaching | UpsellBoost |
 |---|---|
 | Title, subtitle, label, badge (simple/fancy), selected by default | ✅ |
 | Discount % / amount per item / custom total | ✅ |
@@ -51,7 +51,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 | Dynamic variables incl. 4 custom product-metafield variables | ✅ 11 built-ins + 4 metafield variables |
 
 ### 1.3 Variants
-| Kaching | CartLift |
+| Kaching | UpsellBoost |
 |---|---|
 | Different variant per unit | ✅ |
 | "Show product variants selection" on single-quantity bars (toggle) | ✅ |
@@ -62,7 +62,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 | Follow theme variant picker | ✅ |
 
 ### 1.4 Widget design
-| Kaching | CartLift |
+| Kaching | UpsellBoost |
 |---|---|
 | Layouts vertical / horizontal / grid | ✅ |
 | Colours for bar, selected bar, borders, title, subtitle, prices, label, badge, block title | ✅ (14 tokens) |
@@ -77,7 +77,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 | Sticky ATC / countdown / scratch-off *(third-party only, unverified)* | ❌ optional |
 
 ### 1.5 Text, languages, markets
-| Kaching | CartLift |
+| Kaching | UpsellBoost |
 |---|---|
 | Storefront translations per store language, manual + Auto-translate | ✅ per-language metafields; auto-translate via the Claude API |
 | Markets dropdown per deal | ✅ |
@@ -85,7 +85,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 | Admin in EN, FR, DE, ES, IT, NL, SV, TR, PT-BR | ✅ follows Shopify's `locale` |
 
 ### 1.6 Discount mechanics
-| Kaching | CartLift |
+| Kaching | UpsellBoost |
 |---|---|
 | One automatic product discount via Function | ✅ |
 | Combines with order + shipping, not product discounts on same line | ✅ |
@@ -94,7 +94,7 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 | Subscriptions / selling plans (Loop, Kaching Subscriptions compatible) | ✅ any app's selling plans (untested against a live subscription app) |
 
 ### 1.7 Targeting & scheduling
-| Kaching | CartLift |
+| Kaching | UpsellBoost |
 |---|---|
 | All / selected / collections / all-except | ✅ |
 | Start & end schedule | ✅ |
@@ -102,20 +102,20 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 | Up to 250 products per deal | ✅ |
 
 ### 1.8 Placement & integrations
-| Kaching | CartLift |
+| Kaching | UpsellBoost |
 |---|---|
 | App embed auto-inject | ✅ |
 | App block with dynamic product source (also in Featured product) | ✅ |
-| Custom element `<…-bundle product-id>` inside product form | ✅ `<cartlift-bundle>` |
+| Custom element `<…-bundle product-id>` inside product form | ✅ `<upsellboost-bundle>` |
 | JS events: bar selected / variant selected / variants changed (with quantities + price) | ✅ |
 | `?…=off` debug switch | ✅ |
 | Page builders: PageFly, GemPages, EComposer, Foxify, Instant, Replo | 🟡 the widget survives late-rendered and rebuilt forms (tested with a simulated builder); not tested against the real products |
-| Cart drawers: UpCart | 🟡 Dawn pub/sub + the usual refresh events, and a `window.CartLift.onCartUpdated` hook for anything else; not tested against the real drawers |
+| Cart drawers: UpCart | 🟡 Dawn pub/sub + the usual refresh events, and a `window.UpsellBoost.onCartUpdated` hook for anything else; not tested against the real drawers |
 | Headless: Hydrogen package, React package | ✅ `packages/headless` (targeting, pricing, cart lines + React component) and a Hydrogen example |
 | 2048 Variants, Rubik Variant Images compatibility | 🟡 works through the form's `[name="id"]`; untested against the apps |
 
 ### 1.9 Analytics & A/B
-| Kaching (Analytics 2.0) | CartLift |
+| Kaching (Analytics 2.0) | UpsellBoost |
 |---|---|
 | Revenue, added revenue, bundle orders, visitors, CR, AOV, revenue/visitor, ATC, ATC rate | ✅ |
 | Units per transaction | ✅ |
@@ -129,15 +129,15 @@ Legend: ✅ done · 🟡 partial · ❌ missing
 | A/B: up to 4 variants, even/custom split, sticky per visitor, z-test on CR, ≥10 orders/arm, winner | ✅ apply winner |
 
 ### 1.10 Admin, AI, billing
-| Kaching | CartLift |
+| Kaching | UpsellBoost |
 |---|---|
 | Dashboard with added revenue, templates page, onboarding | ✅ |
 | "Ching" AI assistant — build from prompt/screenshot/URL, edit in plain English, diagnose setup, translations | ✅ build from prompt / URL / screenshot, edit in plain English, translations (Phase 5). Diagnosis is the Settings troubleshooting panel, not the assistant |
 | Plans on added revenue: $14.99 / $29.99 / $59.99 (+ monthly caps) | ✅ |
-| Flex tiers $99 / $149 / $199 / $299 (to $50K+) | 🟡 **deliberate difference**: built, then removed on 2026-09-23. CartLift tops out at Pro ($59.99, $10K) |
+| Flex tiers $99 / $149 / $199 / $299 (to $50K+) | 🟡 **deliberate difference**: built, then removed on 2026-09-23. UpsellBoost tops out at Pro ($59.99, $10K) |
 | Annual plans (~27% off), 7-day trial | ✅ shown in the app; the prices themselves are Partner dashboard config |
 | Dev stores free, no free production plan | ✅ dev stores free; 🟡 we also keep a Free plan ($250 cap) |
-| Auto-upgrade when cap passed | 🟡 **deliberate difference**: managed pricing needs merchant approval, so CartLift names the plan that would cover the month instead of switching. Deals never pause |
+| Auto-upgrade when cap passed | 🟡 **deliberate difference**: managed pricing needs merchant approval, so UpsellBoost names the plan that would cover the month instead of switching. Deals never pause |
 | Keep deals after uninstall / restore | ✅ (until shop/redact) |
 
 ---
@@ -149,19 +149,19 @@ every row in that area matches Kaching, the app is releasable, and the
 recording/review checklist still passes. Parity % is the cumulative estimate.
 
 Rules for every phase:
-- Pricing maths lives in three places today (`app/lib/deals.ts`, `cartlift.js`,
+- Pricing maths lives in three places today (`app/lib/deals.ts`, `upsellboost.js`,
   the Function). Phase 0 moves it into one shared `packages/core`; from then on
   every pricing change goes there, with tests.
-- New Function behaviour ships with tests in `extensions/cartlift-discount/tests`.
+- New Function behaviour ships with tests in `extensions/upsellboost-discount/tests`.
 - Exit = feature checklist done + dry-run on Dawn + one non-Dawn theme +
   `npm run deploy` + Coolify redeploy.
 
-### Phase 0 — Align & harden (≈2 weeks) → ~52%  ✅ released 2026-09-22 (cartlift-4, cartlift-5)
+### Phase 0 — Align & harden (≈2 weeks) → ~52%  ✅ released 2026-09-22 (upsellboost-4, upsellboost-5)
 Still open: 0.6 manual checks — POS on a device, storefront smoke on Dawn + one other theme.
 Make what exists behave exactly like Kaching before adding more.
 How each item is built: [`IMPLEMENTATION.md`](IMPLEMENTATION.md).
 - **Security:** bind upsell discounts to the configured product (today any
-  product tagged `_cartlift_upsell` gets the upsell price).
+  product tagged `_upsellboost_upsell` gets the upsell price).
 - Shared pricing core package + TypeScript widget build (used by every later phase).
 - Remove "A/B testing" from plan copy until Phase 3 ships.
 - Duplicate quantities allowed when the discount matches; clear error otherwise.
@@ -227,7 +227,7 @@ Closes 1.5, and the subscription rows of 1.1, 1.2 and 1.6.
 - Subscribed count / rate metrics.
 
 **Built:** markets per deal (`read_markets`, country list from each market's
-regions); storefront translations as one `cartlift/i18n_<locale>` metafield per
+regions); storefront translations as one `upsellboost/i18n_<locale>` metafield per
 language with an editor and auto-translate (Claude API, `ANTHROPIC_API_KEY` on
 the server); the admin in all nine languages, keyed by the English source text
 and following Shopify's `locale`; subscriptions — "applies to" per deal
@@ -240,7 +240,7 @@ behaviour is untested against a live subscription app (Shopify Subscriptions, Lo
 ### Phase 6 — Billing & ecosystem (≈2–3 weeks) → ~97%  ✅ built 2026-09-23
 Closes 1.8 and billing rows of 1.10.
 - Plans: 7 tiers to $299, annual variants, 7-day trial, dev stores free.
-  **Decided 2026-09-22: keep CartLift's Free plan** (a deliberate difference from Kaching). Kaching auto-upgrades; managed pricing needs merchant
+  **Decided 2026-09-22: keep UpsellBoost's Free plan** (a deliberate difference from Kaching). Kaching auto-upgrades; managed pricing needs merchant
   approval, so either prompt to upgrade (current) or move to the Billing API
   with usage charges — decide at phase start.
 - Compatibility pass + help docs: PageFly, GemPages, EComposer, Foxify, Instant,
@@ -251,7 +251,7 @@ Closes 1.8 and billing rows of 1.10.
 development stores free (`Shop.devStore`), and an over-limit prompt that names
 the plan covering the month. A/B testing, advertised as paid, is now actually
 gated. The widget re-mounts when a page builder renders or rebuilds the product
-form, cart drawers get `window.CartLift.onCartUpdated`, and `packages/headless`
+form, cart drawers get `window.UpsellBoost.onCartUpdated`, and `packages/headless`
 gives a headless storefront the same targeting, pricing and — crucially — the
 line attributes checkout reads. See `docs/COMPATIBILITY.md`.
 **Left for later:** the compatibility matrix is reasoned, not verified — no real

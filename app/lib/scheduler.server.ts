@@ -67,15 +67,15 @@ async function reconcileAll() {
 
 declare global {
   // eslint-disable-next-line no-var
-  var __cartliftScheduler: NodeJS.Timeout | undefined;
+  var __upsellboostScheduler: NodeJS.Timeout | undefined;
 }
 
 export function startScheduler() {
-  if (process.env.NODE_ENV !== "production" || global.__cartliftScheduler) return;
+  if (process.env.NODE_ENV !== "production" || global.__upsellboostScheduler) return;
   setTimeout(() => {
     reconcileAll().catch((error) => console.error("Startup sync failed", error));
   }, STARTUP_DELAY_MS);
-  global.__cartliftScheduler = setInterval(() => {
+  global.__upsellboostScheduler = setInterval(() => {
     tick().catch((error) => console.error("Scheduler tick failed", error));
   }, TICK_MS);
 }

@@ -1,15 +1,15 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "f5895a2b559a89b654e881c3ec425db4"
-name = "CartLift"
-application_url = "https://cartlift.91.239.208.85.sslip.io"
+client_id = "b9ed4c9d662e1e7761ec2547b3935e32"
+name = "UpsellBoost"
+application_url = "https://upsellboost.77.216.199.204.sslip.io"
 embedded = true
 
 [build]
 automatically_update_urls_on_dev = false
 
 [access_scopes]
-# write_discounts      — the automatic app discount that runs the CartLift Function
+# write_discounts      — the automatic app discount that runs the UpsellBoost Function
 # read_products        — product/collection pickers for deal targeting, gifts, upsells
 # read_themes          — detect whether the app embed is switched on (onboarding)
 # write_pixels + read_customer_events — the analytics pixel that attributes
@@ -24,9 +24,9 @@ scopes = "write_discounts,read_products,read_themes,write_pixels,read_customer_e
 
 [auth]
 redirect_urls = [
-  "https://cartlift.91.239.208.85.sslip.io/auth/callback",
-  "https://cartlift.91.239.208.85.sslip.io/auth/shopify/callback",
-  "https://cartlift.91.239.208.85.sslip.io/api/auth/callback",
+  "https://upsellboost.77.216.199.204.sslip.io/auth/callback",
+  "https://upsellboost.77.216.199.204.sslip.io/auth/shopify/callback",
+  "https://upsellboost.77.216.199.204.sslip.io/api/auth/callback",
 ]
 
 [webhooks]

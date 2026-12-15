@@ -21,19 +21,19 @@ import { withOption } from "./variants";
  * Storefront mount: renders the matching deal on the product page and drives
  * the theme's own product form.
  *  - Single-line adds (one variant, no gift/upsell): sets the form quantity and
- *    adds `_cartlift` / `_cartlift_arm` line properties, then lets the theme add
+ *    adds `_upsellboost` / `_upsellboost_arm` line properties, then lets the theme add
  *    to cart as usual so its cart drawer keeps working.
  *  - Multi-line adds (per-unit variants, gifts, upsells): intercepts the submit
  *    and posts every line to /cart/add.js together.
  *
- * Placement: the "CartLift deals" app block, else a `<cartlift-bundle
+ * Placement: the "UpsellBoost deals" app block, else a `<upsellboost-bundle
  * product-id="…">` element placed in the theme's product form, else above the
  * add-to-cart button (app embed).
  *
  * Events, dispatched on the widget and bubbling:
- *  - `cartlift:bar-selected`      { dealId, barId }
- *  - `cartlift:variant-selected`  { dealId, unit, variantId }
- *  - `cartlift:variants-changed`  { dealId, barId, variantIdQuantities, price, formattedPrice }
+ *  - `upsellboost:bar-selected`      { dealId, barId }
+ *  - `upsellboost:variant-selected`  { dealId, unit, variantId }
+ *  - `upsellboost:variants-changed`  { dealId, barId, variantIdQuantities, price, formattedPrice }
  */
 
 interface ShopifyGlobal {
@@ -115,7 +115,7 @@ function matchDeal(data: SfData): SfDeal | undefined {
 function pickArm(deal: SfDeal): SfArm {
   const arms = deal.arms || [];
   if (!arms.length) return { key: "A", bars: deal.bars };
-  const storeKey = "cartlift_arm_" + deal.id;
+  const storeKey = "upsellboost_arm_" + deal.id;
   let key: string | null = null;
   swallow(() => {
     key = localStorage.getItem(storeKey);
@@ -196,7 +196,7 @@ function hiddenInput(form: HTMLFormElement, name: string): HTMLInputElement {
  * picker left behind can never be posted alongside it.
  */
 function setSellingPlan(form: HTMLFormElement, plan: number | null | undefined) {
-  const own = form.querySelector<HTMLInputElement>('input[data-cartlift-plan]');
+  const own = form.querySelector<HTMLInputElement>('input[data-upsellboost-plan]');
   if (plan == null) {
     own?.remove();
     return;
@@ -208,7 +208,7 @@ function setSellingPlan(form: HTMLFormElement, plan: number | null | undefined) 
   const input = document.createElement("input");
   input.type = "hidden";
   input.name = "selling_plan";
-  input.setAttribute("data-cartlift-plan", "");
+  input.setAttribute("data-upsellboost-plan", "");
   input.value = String(plan);
   form.appendChild(input);
 }
@@ -247,7 +247,7 @@ function addLines(items: CartLine[], addError: string): Promise<void> {
       }),
     )
     .then((json) => {
-      document.dispatchEvent(new CustomEvent("cartlift:added", { detail: json }));
+      document.dispatchEvent(new CustomEvent("upsellboost:added", { detail: json }));
       if (canRender) {
         const first = (json.items && json.items[0]) || {};
         drawer.renderContents({ ...json, id: first.id, key: first.key });
@@ -481,7 +481,7 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
     const wrap = q.closest(
       ".product-form__quantity, .product__quantity, quantity-input, .quantity-selector, .quantity, [class*='quantity-wrapper']",
     );
-    (wrap || q).classList.add("cartlift-hidden");
+    (wrap || q).classList.add("upsellboost-hidden");
   });
 
   // The widget owns the selling plan while its picker is shown: the theme's
@@ -490,11 +490,11 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
     formControls(form, "selling_plan").forEach((control) => {
       control.disabled = true;
       const wrap = control.closest("[class*='selling-plan'], [class*='subscription'], [class*='purchase-option'], fieldset");
-      (wrap || control).classList.add("cartlift-hidden");
+      (wrap || control).classList.add("upsellboost-hidden");
     });
   }
 
-  // `_cartlift_bar` tells checkout which of two bars with the same quantity was
+  // `_upsellboost_bar` tells checkout which of two bars with the same quantity was
   // picked. Only sent when needed: otherwise the same product added from two
   // bars would become two cart lines.
   const tiedQuantities = arm.bars.some((b, i) => arm.bars.some((o, j) => j !== i && o.qty === b.qty));
@@ -511,8 +511,8 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
   function lines(): CartLine[] {
     const bar = selectedBar();
     if (!bar) return [];
-    const props: Record<string, string> = { _cartlift: deal.id, _cartlift_arm: arm.key };
-    if (tiedQuantities) props._cartlift_bar = bar.id;
+    const props: Record<string, string> = { _upsellboost: deal.id, _upsellboost_arm: arm.key };
+    if (tiedQuantities) props._upsellboost_bar = bar.id;
     const items: CartLine[] = [];
     const counts: Record<string, number> = {};
     const rows = pickerRows(deal, bar, data.product);
@@ -522,8 +522,8 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
       const tag = deal.id + ":" + bar.id;
       for (const it of bar.items || []) {
         const id = it.v == null ? Number(viewed) : it.v;
-        const own: Record<string, string> = { _cartlift_bundle: tag, _cartlift_arm: arm.key };
-        if (it.v == null) own._cartlift_main = "1";
+        const own: Record<string, string> = { _upsellboost_bundle: tag, _upsellboost_arm: arm.key };
+        if (it.v == null) own._upsellboost_main = "1";
         const same = items.find((l) => l.id === id && JSON.stringify(l.properties) === JSON.stringify(own));
         if (same) same.quantity += it.q;
         else items.push({ id, quantity: it.q, properties: own, ...planFor(String(id)) });
@@ -540,11 +540,11 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
         items.push({ id: Number(id), quantity: counts[id], properties: props, ...planFor(id) });
       });
     }
-    barGifts(bar).forEach((gift) => items.push({ id: gift.id, quantity: 1, properties: { _cartlift_gift: deal.id } }));
+    barGifts(bar).forEach((gift) => items.push({ id: gift.id, quantity: 1, properties: { _upsellboost_gift: deal.id } }));
     upsellEntries(bar, state, ctx).forEach((up) => {
       if (up.onlyWhenSelected && state.barId !== bar.id) return;
       if (upsellOn(up, state))
-        items.push({ id: up.variant, quantity: 1, properties: { _cartlift_upsell: deal.id + ":" + up.upsellId } });
+        items.push({ id: up.variant, quantity: 1, properties: { _upsellboost_upsell: deal.id + ":" + up.upsellId } });
     });
     return items;
   }
@@ -555,7 +555,7 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
     if (!bar) return;
     const variantIdQuantities: Record<string, number> = {};
     items
-      .filter((l) => l.properties._cartlift || l.properties._cartlift_bundle)
+      .filter((l) => l.properties._upsellboost || l.properties._upsellboost_bundle)
       .forEach((l) => {
         variantIdQuantities[l.id] = (variantIdQuantities[l.id] || 0) + l.quantity;
       });
@@ -563,7 +563,7 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
     const signature = JSON.stringify([bar.id, variantIdQuantities, price]);
     if (signature === lastSignature) return;
     lastSignature = signature;
-    emit("cartlift:variants-changed", {
+    emit("upsellboost:variants-changed", {
       barId: bar.id,
       variantIdQuantities,
       price,
@@ -597,14 +597,14 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
     qtys.forEach((q) => {
       q.value = String(quantity);
     });
-    hiddenInput(form, "properties[_cartlift]").value = deal.id;
+    hiddenInput(form, "properties[_upsellboost]").value = deal.id;
     if (deal.sub?.on) setSellingPlan(form, state.plan);
-    hiddenInput(form, "properties[_cartlift_arm]").value = arm.key;
-    if (tiedQuantities) hiddenInput(form, "properties[_cartlift_bar]").value = bar.id;
+    hiddenInput(form, "properties[_upsellboost_arm]").value = arm.key;
+    if (tiedQuantities) hiddenInput(form, "properties[_upsellboost_bar]").value = bar.id;
     const items = lines();
     // One line goes through the theme's form: make it add the variant the widget
     // shows (picked per unit or on a single bar), not only the theme's own pick.
-    const main = items.filter((l) => l.properties._cartlift);
+    const main = items.filter((l) => l.properties._upsellboost);
     if (items.length === 1 && main.length === 1 && idInput && String(idInput.value) !== String(main[0].id)) {
       idInput.value = String(main[0].id);
       state.variantId = idInput.value;
@@ -612,7 +612,7 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
     // Buy-it-now only supports a single line.
     const multi = items.length > 1;
     const dyn = form.querySelector(".shopify-payment-button");
-    if (dyn) dyn.classList.toggle("cartlift-hidden", multi);
+    if (dyn) dyn.classList.toggle("upsellboost-hidden", multi);
     announce(items);
   }
 
@@ -631,7 +631,7 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
     state.barId = barId;
     state.unitVariants = defaultUnits(state.bars.find((b) => b.id === barId), data.product);
     draw();
-    emit("cartlift:bar-selected", { barId });
+    emit("upsellboost:bar-selected", { barId });
   }
 
   /** One-time or a selling plan; the whole deal is priced from it. */
@@ -639,7 +639,7 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
     if (plan === state.plan) return;
     state.plan = plan;
     draw();
-    emit("cartlift:plan-selected", { sellingPlan: plan });
+    emit("upsellboost:plan-selected", { sellingPlan: plan });
   }
 
   /** Sets option `opt` of unit `unit` to `value`. */
@@ -650,7 +650,7 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
     const next = withOption(data.product, current, opt, value);
     state.unitVariants[unit] = next.id;
     draw();
-    emit("cartlift:variant-selected", { unit, variantId: next.id });
+    emit("upsellboost:variant-selected", { unit, variantId: next.id });
   }
 
   container.addEventListener("click", (e) => {
@@ -668,7 +668,7 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
       openChooser(deal.mm, data.moneyFormat, words, container.querySelector(".cl-block") || container, (pick) => {
         state.mix = { ...state.mix, [index]: pick };
         draw();
-        emit("cartlift:variant-selected", { unit: index, variantId: pick.variantId });
+        emit("upsellboost:variant-selected", { unit: index, variantId: pick.variantId });
       });
       return;
     }
@@ -746,7 +746,7 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
 
   analyticsAllowed().then((ok) => {
     if (!ok) return;
-    const seenKey = "cartlift_seen_" + deal.id;
+    const seenKey = "upsellboost_seen_" + deal.id;
     let seen: string | null = null;
     swallow(() => {
       seen = sessionStorage.getItem(seenKey);
@@ -756,21 +756,21 @@ function mount(container: HTMLElement, base: SfDeal, data: SfData, form: HTMLFor
     // Deals this visitor saw (and their arm): the pixel reports them with the
     // order, so orders without deal lines still count for visitor conversion.
     swallow(() => {
-      const all = JSON.parse(localStorage.getItem("cartlift_seen") || "{}");
+      const all = JSON.parse(localStorage.getItem("upsellboost_seen") || "{}");
       if (all[deal.id] !== arm.key) {
         all[deal.id] = arm.key;
         const keys = Object.keys(all);
         if (keys.length > 20) delete all[keys[0]];
-        localStorage.setItem("cartlift_seen", JSON.stringify(all));
+        localStorage.setItem("upsellboost_seen", JSON.stringify(all));
       }
     });
   });
 }
 
-/** `<cartlift-bundle product-id="…">`: a placement slot for custom themes. */
+/** `<upsellboost-bundle product-id="…">`: a placement slot for custom themes. */
 function defineElement() {
-  if (typeof customElements === "undefined" || customElements.get("cartlift-bundle")) return;
-  customElements.define("cartlift-bundle", class extends HTMLElement {});
+  if (typeof customElements === "undefined" || customElements.get("upsellboost-bundle")) return;
+  customElements.define("upsellboost-bundle", class extends HTMLElement {});
 }
 
 /**
@@ -799,7 +799,7 @@ export function watchForChanges() {
     clearTimeout(queued);
     queued = setTimeout(init, 200);
   };
-  const interesting = 'form[action*="/cart/add"], script[data-cartlift-data], cartlift-bundle, .cartlift-slot';
+  const interesting = 'form[action*="/cart/add"], script[data-upsellboost-data], upsellboost-bundle, .upsellboost-slot';
 
   if (typeof MutationObserver === "function") {
     new MutationObserver((records) => {
@@ -812,7 +812,7 @@ export function watchForChanges() {
         // Our own slot being taken out counts too: the widget has to come back.
         for (const node of Array.from(record.removedNodes)) {
           const element = node as Element;
-          if (element.nodeType === 1 && element.classList?.contains("cartlift-slot")) return soon();
+          if (element.nodeType === 1 && element.classList?.contains("upsellboost-slot")) return soon();
         }
       }
     }).observe(document.documentElement, { childList: true, subtree: true });
@@ -827,10 +827,10 @@ export function watchForChanges() {
 }
 
 export function init() {
-  if (/[?&]cartlift=off\b/.test(window.location.search)) return;
+  if (/[?&]upsellboost=off\b/.test(window.location.search)) return;
   defineElement();
   const parsed: SfData[] = [];
-  all<HTMLScriptElement>(document, "script[data-cartlift-data]").forEach((node) => {
+  all<HTMLScriptElement>(document, "script[data-upsellboost-data]").forEach((node) => {
     try {
       parsed.push(JSON.parse(node.textContent || ""));
     } catch {
@@ -852,9 +852,9 @@ export function init() {
 
     let slot: HTMLElement | null = null;
     let form: HTMLFormElement | undefined;
-    const element = document.querySelector<HTMLElement>('cartlift-bundle[product-id="' + data.product.id + '"]');
+    const element = document.querySelector<HTMLElement>('upsellboost-bundle[product-id="' + data.product.id + '"]');
     if (data.placement === "block") {
-      slot = document.querySelector<HTMLElement>('.cartlift-slot[data-product-id="' + data.product.id + '"]');
+      slot = document.querySelector<HTMLElement>('.upsellboost-slot[data-product-id="' + data.product.id + '"]');
       if (!slot) return;
       form = findForm(data.product, slot);
     } else if (element) {
@@ -865,7 +865,7 @@ export function init() {
       form = findForm(data.product, null);
       if (form) {
         slot = document.createElement("div");
-        slot.className = "cartlift-slot";
+        slot.className = "upsellboost-slot";
         const btn = form.querySelector('[type="submit"], button[name="add"]');
         const anchor = btn && (btn.closest(".product-form__buttons, .product-form__submit, .product-form__actions") || btn);
         if (anchor && anchor.parentNode && form.contains(anchor)) anchor.parentNode.insertBefore(slot, anchor);
@@ -875,16 +875,16 @@ export function init() {
     if (!slot || !form) return;
     done[data.product.id] = true;
     mounted.set(String(data.product.id), slot);
-    if (data.config.css && !document.getElementById("cartlift-custom-css")) {
+    if (data.config.css && !document.getElementById("upsellboost-custom-css")) {
       const style = document.createElement("style");
-      style.id = "cartlift-custom-css";
+      style.id = "upsellboost-custom-css";
       style.textContent = data.config.css;
       document.head.appendChild(style);
     }
     try {
       mount(slot, deal, data, form);
     } catch (err) {
-      console.error("[CartLift]", err);
+      console.error("[UpsellBoost]", err);
     }
   });
 }

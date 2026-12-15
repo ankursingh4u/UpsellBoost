@@ -2,7 +2,7 @@ import type { Plan } from "@prisma/client";
 
 /**
  * Plans are billed on monthly *added revenue* — what shoppers paid beyond a
- * single unit on CartLift deals — like Kaching. Prices live in the Partner
+ * single unit on UpsellBoost deals — like Kaching. Prices live in the Partner
  * dashboard (Shopify managed pricing); the handles here must match.
  *
  * Going over the limit never pauses deals. The merchant sees a banner and an

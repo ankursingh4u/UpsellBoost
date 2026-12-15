@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { barPrice, initialBar, linesFor, type CartLiftBar, type CartLiftDeal, type CartLiftLine } from "./index";
+import { barPrice, initialBar, linesFor, type UpsellBoostBar, type UpsellBoostDeal, type UpsellBoostLine } from "./index";
 
 /**
  * An optional React component for headless storefronts: the deal's bars, the
@@ -12,14 +12,14 @@ import { barPrice, initialBar, linesFor, type CartLiftBar, type CartLiftDeal, ty
  * would rather render the bars yourself.
  */
 
-export interface CartLiftBarsProps {
-  deal: CartLiftDeal;
+export interface UpsellBoostBarsProps {
+  deal: UpsellBoostDeal;
   /** The price of one unit of the variant being viewed, in cents. */
   unitPrice: number;
   /** The variant the shopper is buying. */
   variantId: number | string;
   /** Called when the shopper adds to cart: pass these lines to cartLinesAdd. */
-  onAdd: (lines: CartLiftLine[], bar: CartLiftBar) => void;
+  onAdd: (lines: UpsellBoostLine[], bar: UpsellBoostBar) => void;
   /** The A/B arm this visitor is in, if you run tests headlessly. */
   arm?: string;
   /** A selling plan, when your page offers subscriptions. */
@@ -29,7 +29,7 @@ export interface CartLiftBarsProps {
   addLabel?: string;
 }
 
-export function CartLiftBars({
+export function UpsellBoostBars({
   deal,
   unitPrice,
   variantId,
@@ -38,7 +38,7 @@ export function CartLiftBars({
   sellingPlanId = null,
   formatMoney,
   addLabel = "Add to cart",
-}: CartLiftBarsProps) {
+}: UpsellBoostBarsProps) {
   const [barId, setBarId] = useState(() => initialBar(deal)?.id);
   const selected = deal.bars.find((b) => b.id === barId) ?? deal.bars[0];
   const prices = useMemo(
@@ -59,7 +59,7 @@ export function CartLiftBars({
             <label key={bar.id} className={`cl-bar${isSelected ? " is-selected" : ""}`} data-bar={bar.id}>
               <input
                 type="radio"
-                name={`cartlift-${deal.id}`}
+                name={`upsellboost-${deal.id}`}
                 checked={isSelected}
                 onChange={() => setBarId(bar.id)}
                 style={{ position: "absolute", opacity: 0 }}

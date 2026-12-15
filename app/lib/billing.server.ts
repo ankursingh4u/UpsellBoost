@@ -8,7 +8,7 @@ import { gql, type AdminGraphql } from "./shop.server";
  *
  * Plans, prices, trials and annual options are configured in the Partner
  * dashboard; Shopify hosts the plan-selection page and does the invoicing.
- * CartLift never calls the Billing API (appSubscriptionCreate). It only:
+ * UpsellBoost never calls the Billing API (appSubscriptionCreate). It only:
  *  1. sends the merchant to Shopify's hosted pricing page, and
  *  2. reads the active subscription back to decide which plan applies.
  *
@@ -26,14 +26,14 @@ export async function appHandle(admin: AdminGraphql): Promise<string> {
     const data = await gql<{ currentAppInstallation: { app: { handle: string | null } } }>(
       admin,
       `#graphql
-        query cartliftAppHandle { currentAppInstallation { app { handle } } }`,
+        query upsellboostAppHandle { currentAppInstallation { app { handle } } }`,
     );
     const handle = data.currentAppInstallation.app.handle;
     if (handle) cachedHandle = handle;
   } catch (error) {
     console.error("Could not read app handle", error);
   }
-  return cachedHandle || process.env.SHOPIFY_APP_HANDLE || "cartlift-19";
+  return cachedHandle || process.env.SHOPIFY_APP_HANDLE || "upsellboost-19";
 }
 
 /**
@@ -90,7 +90,7 @@ export async function syncPlanFromShopify(admin: AdminGraphql, domain: string): 
     const data = await gql<{ currentAppInstallation: { activeSubscriptions: Subscription[] } }>(
       admin,
       `#graphql
-        query cartliftSubscriptions {
+        query upsellboostSubscriptions {
           currentAppInstallation {
             activeSubscriptions {
               name

@@ -28,7 +28,7 @@ export type IncomingEvent =
       o: string;
       cur?: string;
       deals: { d: string; a?: string; units: number; revenue: number; added: number }[];
-      /** Every CartLift line (pixel from Phase 3 on). */
+      /** Every UpsellBoost line (pixel from Phase 3 on). */
       lines?: (OrderLine & { d: string; a?: string; sp?: 1 })[];
       /** Deals the visitor saw (pixel from Phase 3 on). */
       seen?: Seen[];
@@ -99,7 +99,7 @@ async function variantCosts(shop: { id: string; domain: string }, variantIds: st
     const data = await gql<{ nodes: ({ id: string; inventoryItem: { unitCost: { amount: string } | null } | null } | null)[] }>(
       admin,
       `#graphql
-        query cartliftVariantCosts($ids: [ID!]!) {
+        query upsellboostVariantCosts($ids: [ID!]!) {
           nodes(ids: $ids) { ... on ProductVariant { id inventoryItem { unitCost { amount } } } }
         }`,
       { ids: missing.map((id) => `gid://shopify/ProductVariant/${id}`) },

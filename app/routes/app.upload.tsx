@@ -37,7 +37,7 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<Result> =
     }>(
       admin,
       `#graphql
-        mutation cartliftStagedUpload($input: [StagedUploadInput!]!) {
+        mutation upsellboostStagedUpload($input: [StagedUploadInput!]!) {
           stagedUploadsCreate(input: $input) {
             stagedTargets { url resourceUrl parameters { name value } }
             userErrors { message }
@@ -65,7 +65,7 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<Result> =
     }>(
       admin,
       `#graphql
-        mutation cartliftFileCreate($files: [FileCreateInput!]!) {
+        mutation upsellboostFileCreate($files: [FileCreateInput!]!) {
           fileCreate(files: $files) { files { id } userErrors { message } }
         }`,
       { files: [{ originalSource: target.resourceUrl, contentType: "IMAGE", alt }] },
@@ -77,7 +77,7 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<Result> =
       const node = await gql<{ node: { fileStatus: string; image: { url: string } | null } | null }>(
         admin,
         `#graphql
-          query cartliftFile($id: ID!) {
+          query upsellboostFile($id: ID!) {
             node(id: $id) { ... on MediaImage { fileStatus image { url } } }
           }`,
         { id },
@@ -91,7 +91,7 @@ export const action = async ({ request }: ActionFunctionArgs): Promise<Result> =
     console.error("Bar image upload failed", error);
     const message = String(error);
     if (/access|scope|denied/i.test(message)) {
-      return fail("CartLift needs permission to upload files. Approve the updated permissions and try again.");
+      return fail("UpsellBoost needs permission to upload files. Approve the updated permissions and try again.");
     }
     return fail("Upload failed. Try again.");
   }

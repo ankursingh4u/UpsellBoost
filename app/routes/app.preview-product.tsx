@@ -6,7 +6,7 @@ import { numericId } from "../lib/deals";
 /**
  * GET /app/preview-product?id=gid://shopify/Product/… — a real product for the
  * editor's live preview, in the shape Liquid gives the storefront widget
- * (snippets/cartlift-data.liquid): product JSON with prices in cents, plus
+ * (snippets/upsellboost-data.liquid): product JSON with prices in cents, plus
  * option swatches. Prices are in shop currency.
  */
 
@@ -42,7 +42,7 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   const data = await gql<{ product: AdminProduct | null }>(
     admin,
     `#graphql
-      query cartliftPreviewProduct($id: ID!) {
+      query upsellboostPreviewProduct($id: ID!) {
         product(id: $id) {
           id
           title
